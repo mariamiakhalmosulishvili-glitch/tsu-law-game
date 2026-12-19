@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>საცილო გარიგებების სასამართლო — სამართლის ლედი მარიკა</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #f6ebd4;
+      --paper: #fdf6e6;
+      --ink: #241810;
+      --gold: #d9a036;
+      --gold-bright: #f8cf68;
+      --crimson: #8f2222;
+      --crimson-bright: #b82c2c;
+      --forest: #245c43;
+      --slate: #2b3440;
+      --shadow: 6px 6px 0px #241810;
+      --shadow-sm: 4px 4px 0px #241810;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: "Noto Sans Georgian", "Sylfaen", "Segoe UI", sans-serif;
+      background: #1b140f;
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* ვინტაჟური ჩარჩო-ვინიეტი */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      background: radial-gradient(circle at center, transparent 62%, rgba(16, 10, 5, 0.34) 100%);
+    }
+
+    .screen {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+      position: relative;
+    }
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      animation: screenFade 0.35s ease;
+    }
+
+    /* დეკორატიული ბარათი */
+    .ornate-card {
+      position: relative;
+    }
+    .ornate-card::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 2px dashed rgba(143, 34, 34, 0.35);
+      border-radius: 18px;
+      pointer-events: none;
+    }
+
+    /* ღილაკები */
+    .btn {
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 12px 22px;
+      border: 4px solid var(--ink);
+      border-radius: 14px;
+      background: linear-gradient(180deg, #f3c458, #d4962c);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s, filter 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn:hover { filter: brightness(1.06); transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+    .btn-crimson { background: linear-gradient(180deg, #b83030, #851d1d); color: var(--paper); }
+    .btn-cream { background: linear-gradient(180deg, #fffdf7, #efe1c2); color: var(--ink); }
+    .btn-green { background: linear-gradient(180deg, #327e5b, #20523b); color: var(--paper); }
+    .btn-sm { padding: 8px 14px; font-size: 0.88rem; border-width: 3px; border-radius: 12px; }
+
+    /* მუსიკისა და ეფექტების პულტი */
+    .audio-dock {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 960;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(253, 246, 230, 0.94);
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 10px;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .audio-btn {
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.8rem;
+      background: var(--cream);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 10px;
+      cursor: pointer;
+      color: var(--ink);
+      transition: background 0.12s, transform 0.1s;
+      white-space: nowrap;
+    }
+    .audio-btn:hover { background: var(--gold-bright); transform: translateY(-1px); }
+    .audio-btn.off { background: #e8ded2; color: #756355; text-decoration: line-through; }
+    .vol-slider {
+      width: 58px;
+      accent-color: var(--crimson);
+      cursor: pointer;
+    }
+
+    /* ============ 1. მთავარი ეკრანი ============ */
+    #screen-title {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 66px 18px 28px;
+      background: linear-gradient(rgba(20, 12, 8, 0.42), rgba(20, 12, 8, 0.62)),
+                  url("images/bg_tsu_1.jpeg") center/cover no-repeat;
+    }
+
+    .title-card {
+      background: rgba(253, 246, 230, 0.95);
+      border: 6px solid var(--ink);
+      border-radius: 28px;
+      box-shadow: 12px 12px 0 var(--ink);
+      max-width: 820px;
+      width: 100%;
+      padding: 28px 30px 34px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .title-marika-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .title-marika-wrap::before {
+      content: "";
+      position: absolute;
+      top: 10px;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(248, 207, 104, 0.72), rgba(248, 207, 104, 0) 70%);
+      animation: auraPulse 3s ease-in-out infinite;
+      z-index: 0;
+    }
+    .title-hero {
+      width: 210px;
+      height: 215px;
+      object-fit: contain;
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 10px 6px rgba(36, 24, 16, 0.35));
+      animation: marikaFloat 3.1s ease-in-out infinite;
+    }
+    .marika-ribbon {
+      position: relative;
+      z-index: 2;
+      margin-top: -12px;
+      background: linear-gradient(180deg, #b83030, #7d1919);
+      color: #fff6df;
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px 18px;
+      font-weight: 900;
+      font-size: 0.98rem;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      background: var(--gold);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 16px;
+      font-size: 0.85rem;
+      font-weight: 900;
+      margin: 10px 0 12px;
+    }
+
+    .title-card h1 {
+      font-size: clamp(2rem, 4.2vw, 3.05rem);
+      font-weight: 900;
+      line-height: 1.15;
+      color: var(--ink);
+      text-shadow: 3px 3px 0 var(--gold-bright);
+      margin-bottom: 10px;
+    }
+
+    .title-sub {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #4f3a2a;
+      margin-bottom: 24px;
+      line-height: 1.55;
+    }
+
+    .title-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+    }
+
+    /* ============ 2. კომიქსის პროლოგი ============ */
+    #screen-comic {
+      justify-content: center;
+      align-items: center;
+      padding: 66px 16px 24px;
+      background: radial-gradient(circle at top, #442f20, #19110b);
+    }
+
+    .comic-box {
+      max-width: 960px;
+      width: 100%;
+      background: var(--paper);
+      border: 6px solid var(--ink);
+      border-radius: 24px;
+      box-shadow: 12px 12px 0 #0d0805;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .comic-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .comic-badge {
+      background: var(--gold);
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-weight: 900;
+      font-size: 0.9rem;
+    }
+
+    .comic-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #1d1510;
+      border: 4px solid var(--ink);
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .comic-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      animation: comicPan 9s ease-in-out infinite alternate;
+    }
+
+    .comic-caption {
+      background: var(--cream);
+      border: 4px solid var(--ink);
+      border-radius: 14px;
+      padding: 14px 20px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.55;
+      text-align: center;
+      min-height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .comic-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dots { display: flex; gap: 10px; align-items: center; }
+    .dot {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      border: 3px solid var(--ink);
+      background: var(--cream);
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .dot.active { background: var(--crimson); transform: scale(1.25); }
+
+    /* ============ 3. რუკა და გუნდის არჩევა ============ */
+    #screen-map {
+      padding: 66px 18px 36px;
+      background: linear-gradient(rgba(28, 19, 13, 0.72), rgba(18, 12, 8, 0.85)),
+                  url("images/bg_tsu_2.jpeg") center/cover fixed;
+      align-items: center;
+    }
+
+    .map-wrap {
+      max-width: 1180px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .map-topbar {
+      background: var(--paper);
+      border: 5px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .map-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .map-topbar-marika {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 0 rgba(0,0,0,0.22));
+      animation: marikaFloat 2.8s ease-in-out infinite;
+    }
+    .map-topbar h2 { font-size: 1.38rem; font-weight: 900; line-height: 1.2; }
+    .map-sub { font-size: 0.88rem; font-weight: 700; color: var(--crimson); }
+
+    .progress-pill {
+      background: var(--forest);
+      color: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .girl-strip {
+      background: rgba(253, 246, 230, 0.96);
+      border: 4px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .girl-strip-label { font-weight: 900; font-size: 0.94rem; }
+
+    .girl-chip {
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      background: var(--cream);
+      padding: 6px 12px 6px 7px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.9rem;
+      transition: transform 0.14s, background 0.14s;
+    }
+    .girl-chip img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      transition: transform 0.18s;
+    }
+    .girl-chip:hover { transform: translateY(-2px); background: #fff; }
+    .girl-chip:hover img { transform: scale(1.12) rotate(-3deg); }
+    .girl-chip.selected {
+      background: linear-gradient(180deg, #ffde82, #e0a534);
+      box-shadow: 3px 3px 0 var(--ink);
+      transform: translateY(-2px);
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 18px;
+    }
+
+    .stage-card {
+      background: var(--paper);
+      border: 4px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.16s, box-shadow 0.16s;
+      display: flex;
+      flex-direction: column;
+    }
+    .stage-card:hover {
+      transform: translate(-3px, -5px);
+      box-shadow: 9px 11px 0 var(--ink);
+    }
+    .stage-card:hover .stage-boss-thumb {
+      transform: scale(1.08) translateY(-4px) rotate(-3deg);
+    }
+
+    .stage-banner {
+      height: 158px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      border-bottom: 4px solid var(--ink);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 10px 14px 0;
+    }
+    .stage-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(20, 12, 6, 0.56), transparent 65%);
+    }
+    .stage-boss-thumb {
+      width: 128px;
+      height: 142px;
+      object-fit: contain;
+      position: relative;
+      z-index: 2;
+      filter: drop-shadow(0 5px 0 rgba(0,0,0,0.45));
+      transition: transform 0.2s;
+    }
+    .stage-num {
+      position: relative;
+      z-index: 2;
+      background: var(--crimson);
+      color: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 10px;
+      padding: 4px 10px;
+      font-weight: 900;
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+    }
+
+    .stage-body {
+      padding: 13px 16px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .stage-body h3 { font-size: 1.2rem; font-weight: 900; }
+    .stage-topic {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--cream);
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 3px 10px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      color: var(--crimson);
+    }
+    .stage-loc { font-size: 0.88rem; color: #554233; font-weight: 600; }
+
+    .stamp-defeated {
+      position: absolute;
+      top: 16px;
+      left: 14px;
+      z-index: 5;
+      border: 4px solid #a81b1b;
+      color: #a81b1b;
+      background: rgba(255, 245, 232, 0.94);
+      padding: 4px 12px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      border-radius: 8px;
+      transform: rotate(-11deg);
+      box-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+    }
+
+    /* ============ 4. ბრძოლის არენა ============ */
+    #screen-battle {
+      height: 100vh;
+      max-height: 100vh;
+      overflow: hidden;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      justify-content: space-between;
+    }
+
+    #screen-battle::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(255, 224, 145, 0.16), transparent 46%),
+        linear-gradient(to bottom, rgba(16, 10, 6, 0.5) 0%, rgba(16, 10, 6, 0.08) 38%, rgba(16, 10, 6, 0.56) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ჰაერში მოტივტივე ოქროსფერი ნაწილაკები */
+    .ambient-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .mote {
+      position: absolute;
+      bottom: -20px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffeaa2, rgba(244, 198, 93, 0));
+      opacity: 0.7;
+      animation: moteDrift linear infinite;
+    }
+
+    .arena-shake { animation: screenShake 0.42s cubic-bezier(.36,.07,.19,.97); }
+
+    .hud {
+      position: relative;
+      z-index: 20;
+      padding: 10px 250px 6px 14px;
+      display: grid;
+      grid-template-columns: auto 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hp-box {
+      background: rgba(253, 246, 230, 0.94);
+      border: 4px solid var(--ink);
+      border-radius: 14px;
+      padding: 5px 11px;
+      box-shadow: var(--shadow-sm);
+    }
+    .hp-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 900;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+    .hp-track {
+      height: 15px;
+      background: #3a2a20;
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      transition: width 0.35s cubic-bezier(.22,1,.36,1);
+      position: relative;
+    }
+    .hp-fill::after {
+      content: "";
+      position: absolute;
+      top: 1px; left: 4px; right: 4px; height: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.42);
+    }
+    .hp-player { background: linear-gradient(90deg, #217a4d, #59d186); }
+    .hp-boss { background: linear-gradient(90deg, #981d1d, #eb5743); }
+
+    .topic-hud-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .topic-chip-hud {
+      background: linear-gradient(180deg, #f8d270, #d99b30);
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-weight: 900;
+      font-size: 0.85rem;
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+    }
+    .streak-pill {
+      display: none;
+      background: var(--crimson);
+      color: var(--gold-bright);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 1px 10px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      animation: popIn 0.25s ease;
+    }
+    .streak-pill.show { display: inline-block; }
+
+    /* პერსონაჟების სცენა */
+    .arena-stage {
+      position: relative;
+      z-index: 6;
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      align-items: end;
+      padding: 4px 3vw 10px;
+      pointer-events: none;
+    }
+
+    .fighter-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+    }
+
+    /* ჩრდილი იატაკზე */
+    .ground-shadow {
+      width: 140px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(16, 10, 5, 0.55), transparent 72%);
+      margin-top: -10px;
+      z-index: 0;
+    }
+    .ground-shadow-marika {
+      width: 190px;
+      height: 22px;
+      background: radial-gradient(ellipse, rgba(16, 10, 5, 0.55), rgba(248, 207, 104, 0.16) 55%, transparent 74%);
+    }
+
+    .fighter-img {
+      position: relative;
+      z-index: 2;
+      max-height: clamp(175px, 31vh, 275px);
+      max-width: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.42));
+      transform-origin: bottom center;
+    }
+
+    /* გადიდებული სამართლის ლედი მარიკა */
+    .judge-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+    }
+    .marika-aura {
+      position: absolute;
+      bottom: 42px;
+      width: clamp(220px, 34vh, 330px);
+      height: clamp(220px, 34vh, 330px);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 224, 128, 0.52) 0%, rgba(244, 192, 76, 0.18) 45%, transparent 72%);
+      animation: auraPulse 3s ease-in-out infinite;
+      z-index: 1;
+    }
+    .marika-ring {
+      position: absolute;
+      bottom: 90px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 6px solid var(--gold-bright);
+      opacity: 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .marika-ring.boom { animation: shockwave 0.65s ease-out forwards; }
+
+    .judge-img {
+      position: relative;
+      z-index: 3;
+      max-height: clamp(225px, 39vh, 355px);
+      max-width: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.48));
+      transform-origin: bottom center;
+    }
+
+    /* სახელის დაფები არენაზე */
+    .nameplate {
+      position: relative;
+      z-index: 5;
+      margin-top: 2px;
+      padding: 3px 13px;
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.82rem;
+      box-shadow: 2px 2px 0 var(--ink);
+      white-space: nowrap;
+    }
+    .nameplate-girl { background: var(--paper); color: var(--ink); }
+    .nameplate-boss { background: #2c1e16; color: #ffdfb0; }
+    .nameplate-marika {
+      background: linear-gradient(180deg, #b83030, #7d1919);
+      color: #fff6de;
+      font-size: 0.92rem;
+      padding: 4px 18px;
+      border-color: var(--ink);
+      box-shadow: 3px 3px 0 var(--ink), 0 0 12px rgba(248, 207, 104, 0.5);
+    }
+
+    /* მარიკას პატარა რეპლიკის ღრუბელი */
+    .marika-bubble {
+      position: absolute;
+      top: 4px;
+      z-index: 8;
+      background: rgba(255, 251, 236, 0.96);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 5px 14px;
+      font-size: 0.86rem;
+      font-weight: 900;
+      box-shadow: 3px 3px 0 var(--ink);
+      white-space: nowrap;
+      animation: bubbleBob 2.8s ease-in-out infinite;
+    }
+    .marika-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -9px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 12px;
+      height: 12px;
+      background: rgba(255, 251, 236, 0.96);
+      border-right: 3px solid var(--ink);
+      border-bottom: 3px solid var(--ink);
+    }
+
+    /* მუდმივი ცოცხალი ანიმაციები */
+    .anim-girl-idle { animation: girlSway 2.3s ease-in-out infinite; }
+    .anim-marika-idle { animation: marikaFloat 3.0s ease-in-out infinite; }
+    .anim-boss-idle { animation: bossRubber 2.1s ease-in-out infinite; }
+
+    /* მოქმედების ანიმაციები */
+    .anim-girl-attack { animation: girlAttack 0.55s cubic-bezier(.22,1,.36,1) !important; }
+    .anim-girl-hurt { animation: hitShakeLeft 0.5s ease !important; filter: brightness(1.3) drop-shadow(0 0 14px rgba(255, 80, 60, 0.85)) !important; }
+    .anim-marika-slam { animation: slamGavel 0.62s cubic-bezier(.22,1,.36,1) !important; }
+    .anim-boss-hurt { animation: bossKnockback 0.65s ease !important; filter: brightness(1.55) saturate(1.4) drop-shadow(0 0 22px rgba(255, 95, 45, 0.95)) !important; }
+    .anim-boss-taunt { animation: bossTaunt 0.55s ease !important; }
+
+    /* დაზიანების მცურავი რიცხვი -1 HP */
+    .dmg-float {
+      position: absolute;
+      top: 18%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      font-size: 2.3rem;
+      font-weight: 900;
+      color: #ffde59;
+      text-shadow: -3px -3px 0 #241810, 3px -3px 0 #241810, -3px 3px 0 #241810, 3px 3px 0 #241810, 0 6px 0 #7d1919;
+      pointer-events: none;
+      animation: dmgRise 1.05s ease-out forwards;
+    }
+    .dmg-float.bad { color: #ff6b6b; }
+
+    /* ეფექტის ნაწილაკები */
+    .spark-fx {
+      position: fixed;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 2px solid #241810;
+      z-index: 50;
+      pointer-events: none;
+      animation: sparkFly 0.78s cubic-bezier(.16,.84,.44,1) forwards;
+    }
+
+    /* კომიქსის სტამპი */
+    .callout-stamp {
+      position: absolute;
+      top: 38%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0) rotate(-10deg);
+      z-index: 45;
+      padding: 12px 30px;
+      border: 6px solid var(--ink);
+      border-radius: 18px;
+      font-size: clamp(1.9rem, 4.1vw, 3.1rem);
+      font-weight: 900;
+      box-shadow: 8px 8px 0 var(--ink);
+      pointer-events: none;
+      opacity: 0;
+    }
+    .callout-stamp.show-good { background: var(--gold-bright); color: var(--crimson); animation: stampPop 1.08s ease forwards; }
+    .callout-stamp.show-bad { background: var(--crimson); color: var(--paper); animation: stampPop 1.08s ease forwards; }
+
+    /* კითხვის ბარათი */
+    .quiz-panel {
+      position: relative;
+      z-index: 20;
+      margin: 0 auto 12px;
+      width: min(1100px, 95vw);
+      background: linear-gradient(180deg, rgba(255, 250, 238, 0.98), rgba(246, 235, 212, 0.98));
+      border: 5px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 8px 8px 0 var(--ink);
+      padding: 12px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .quiz-panel.card-enter { animation: cardSlideIn 0.34s cubic-bezier(.22,1,.36,1); }
+
+    .case-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .case-tag {
+      background: var(--slate);
+      color: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 3px 11px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+    .case-hint-key { font-size: 0.8rem; font-weight: 700; color: #6b5340; }
+
+    .case-text {
+      font-size: clamp(0.95rem, 1.32vw, 1.1rem);
+      font-weight: 800;
+      line-height: 1.44;
+      color: var(--ink);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    .opt-btn {
+      font-family: inherit;
+      text-align: left;
+      padding: 9px 13px;
+      border: 3px solid var(--ink);
+      border-radius: 13px;
+      background: #fffdf7;
+      color: var(--ink);
+      font-size: 0.93rem;
+      font-weight: 700;
+      line-height: 1.32;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--ink);
+      transition: transform 0.1s, background 0.12s, box-shadow 0.1s;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+    .opt-btn:hover:not(:disabled) {
+      background: linear-gradient(180deg, #ffe28c, #f4c65d);
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+    .opt-btn:disabled { cursor: default; opacity: 0.94; }
+    .opt-letter {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--cream);
+      border: 2px solid var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.86rem;
+    }
+    .opt-btn.correct { background: #c5f0d4; border-color: #155934; color: #0e3d23; }
+    .opt-btn.correct .opt-letter { background: #22824d; color: #fff; }
+    .opt-btn.wrong { background: #fac8c8; border-color: #8f1d1d; color: #5c1010; }
+    .opt-btn.wrong .opt-letter { background: #b82828; color: #fff; }
+
+    .explain-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 14px;
+      border: 3px solid var(--ink);
+      border-radius: 13px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.4;
+      flex-wrap: wrap;
+      animation: popIn 0.25s ease;
+    }
+    .explain-bar.show { display: flex; }
+    .explain-bar.good { background: #dff5e7; }
+    .explain-bar.bad { background: #fde2e2; }
+
+    /* მოდალი (მოგება / წაგება) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 800;
+      background: rgba(16, 10, 6, 0.74);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; animation: screenFade 0.2s ease; }
+    .modal-card {
+      max-width: 560px;
+      width: 100%;
+      background: var(--paper);
+      border: 6px solid var(--ink);
+      border-radius: 26px;
+      box-shadow: 12px 12px 0 #0e0906;
+      padding: 26px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      animation: popIn 0.3s cubic-bezier(.22,1,.36,1);
+    }
+    .modal-card img {
+      width: 175px;
+      height: 175px;
+      object-fit: contain;
+      animation: marikaFloat 2.6s ease-in-out infinite;
+    }
+    .modal-card h2 { font-size: 1.85rem; font-weight: 900; color: var(--crimson); }
+    .modal-card p { font-size: 1.02rem; font-weight: 700; line-height: 1.5; }
+
+    /* ============ 5. დიდი ფინალი ============ */
+    #screen-finale {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 66px 18px 28px;
+      background: linear-gradient(rgba(20, 12, 8, 0.48), rgba(20, 12, 8, 0.7)),
+                  url("images/bg_tsu_6.jpeg") center/cover no-repeat;
+    }
+    .finale-card {
+      max-width: 980px;
+      width: 100%;
+      background: rgba(253, 246, 230, 0.96);
+      border: 6px solid var(--ink);
+      border-radius: 28px;
+      box-shadow: 12px 12px 0 var(--ink);
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      z-index: 2;
+    }
+    .finale-card h1 { font-size: clamp(2rem, 4.2vw, 3rem); font-weight: 900; color: var(--crimson); }
+    .finale-heroes {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin: 6px 0;
+    }
+    .finale-hero-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-weight: 900;
+      font-size: 0.92rem;
+    }
+    .finale-hero-item img {
+      width: 96px;
+      height: 112px;
+      object-fit: contain;
+      animation: girlSway 2.1s ease-in-out infinite;
+    }
+
+    /* კონფეტი */
+    .confetti {
+      position: fixed;
+      top: -20px;
+      width: 11px;
+      height: 18px;
+      border: 2px solid #241810;
+      border-radius: 3px;
+      z-index: 900;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+
+    /* ანიმაციების კეიფრეიმები */
+    @keyframes screenFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes popIn { 0% { transform: scale(0.84); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes cardSlideIn { from { transform: translateY(18px); opacity: 0.3; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes comicPan { from { transform: scale(1.0); } to { transform: scale(1.05); } }
+    @keyframes auraPulse { 0%, 100% { transform: scale(0.95); opacity: 0.72; } 50% { transform: scale(1.08); opacity: 1; } }
+    @keyframes bubbleBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+    /* მუდმივი ცოცხალი პერსონაჟები */
+    @keyframes girlSway {
+      0%, 100% { transform: translateY(0) scale(1, 1) rotate(-1.5deg); }
+      25% { transform: translateY(-8px) scale(0.98, 1.03) rotate(1deg); }
+      50% { transform: translateY(-2px) scale(1.02, 0.98) rotate(2deg); }
+      75% { transform: translateY(-10px) scale(0.99, 1.02) rotate(-0.8deg); }
+    }
+    @keyframes marikaFloat {
+      0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+      50% { transform: translateY(-11px) scale(1.03) rotate(1.2deg); }
+    }
+    @keyframes bossRubber {
+      0%, 100% { transform: translateY(0) scale(1.03, 0.97) rotate(1.8deg); }
+      25% { transform: translateY(-12px) scale(0.97, 1.05) rotate(-2.2deg); }
+      50% { transform: translateY(-4px) scale(1.02, 0.98) rotate(-1.2deg); }
+      75% { transform: translateY(-14px) scale(0.98, 1.04) rotate(2.5deg); }
+    }
+
+    /* ბრძოლის მოქმედებები */
+    @keyframes girlAttack {
+      0% { transform: translateX(0) scale(1); }
+      32% { transform: translateX(85px) translateY(-16px) scale(1.12) rotate(7deg); }
+      65% { transform: translateX(-10px) scale(0.98); }
+      100% { transform: translateX(0) scale(1); }
+    }
+    @keyframes slamGavel {
+      0% { transform: scale(1) translateY(0) rotate(0deg); }
+      28% { transform: scale(1.22) translateY(-24px) rotate(-9deg); }
+      52% { transform: scale(1.14) translateY(6px) rotate(10deg); }
+      75% { transform: scale(1.04) translateY(-6px) rotate(-3deg); }
+      100% { transform: scale(1) translateY(0) rotate(0deg); }
+    }
+    @keyframes bossKnockback {
+      0% { transform: translate(0,0) rotate(0deg) scale(1); }
+      18% { transform: translate(42px, -22px) rotate(14deg) scale(0.92, 1.08); }
+      38% { transform: translate(-22px, 8px) rotate(-10deg) scale(1.08, 0.92); }
+      58% { transform: translate(18px, -10px) rotate(7deg); }
+      78% { transform: translate(-8px, 2px) rotate(-3deg); }
+      100% { transform: translate(0,0) rotate(0deg) scale(1); }
+    }
+    @keyframes bossTaunt {
+      0% { transform: translateX(0) scale(1); }
+      35% { transform: translateX(-70px) translateY(-14px) scale(1.12) rotate(-6deg); }
+      70% { transform: translateX(8px); }
+      100% { transform: translateX(0) scale(1); }
+    }
+    @keyframes hitShakeLeft {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-22px) rotate(-8deg); }
+      45% { transform: translateX(14px) rotate(5deg); }
+      70% { transform: translateX(-10px) rotate(-4deg); }
+    }
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0,0); }
+      15% { transform: translate(-8px, 5px); }
+      35% { transform: translate(9px, -6px); }
+      55% { transform: translate(-6px, 4px); }
+      75% { transform: translate(5px, -3px); }
+    }
+    @keyframes shockwave {
+      0% { transform: scale(0.5); opacity: 0.95; }
+      100% { transform: scale(4.2); opacity: 0; }
+    }
+    @keyframes stampPop {
+      0% { transform: translate(-50%, -50%) scale(2.3) rotate(-18deg); opacity: 0; }
+      20% { transform: translate(-50%, -50%) scale(1) rotate(-8deg); opacity: 1; }
+      75% { transform: translate(-50%, -50%) scale(1.05) rotate(-8deg); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(0.84) rotate(-8deg); opacity: 0; }
+    }
+    @keyframes dmgRise {
+      0% { transform: translate(-50%, 10px) scale(0.5); opacity: 0; }
+      20% { transform: translate(-50%, -18px) scale(1.25); opacity: 1; }
+      100% { transform: translate(-50%, -95px) scale(0.95); opacity: 0; }
+    }
+    @keyframes sparkFly {
+      0% { transform: translate(0,0) scale(1) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0.2) rotate(var(--rot)); opacity: 0; }
+    }
+    @keyframes moteDrift {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      18% { opacity: 0.8; }
+      82% { opacity: 0.6; }
+      100% { transform: translateY(-108vh) translateX(var(--mx)); opacity: 0; }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(112vh) translateX(var(--cx)) rotate(var(--cr)); opacity: 0.85; }
+    }
+
+    @media (max-width: 860px) {
+      #screen-battle { height: auto; max-height: none; overflow-y: auto; }
+      .audio-dock { top: 8px; right: 8px; padding: 3px 8px; }
+      .vol-slider { display: none; }
+      .hud { grid-template-columns: 1fr 1fr; padding: 54px 12px 6px; }
+      .topic-hud-wrap { grid-column: 1 / -1; }
+      .options-grid { grid-template-columns: 1fr; }
+      .arena-stage { grid-template-columns: 1fr 1fr 1fr; min-height: 220px; padding: 8px 1vw 10px; }
+      .fighter-img { max-height: 155px; }
+      .judge-img { max-height: 185px; }
+      .marika-bubble { display: none; }
+      .nameplate { font-size: 0.68rem; padding: 2px 7px; }
+      .nameplate-marika { font-size: 0.72rem; padding: 2px 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- მუსიკისა და ეფექტების პულტი -->
+  <div class="audio-dock">
+    <button id="musicBtn" class="audio-btn" onclick="toggleMusic()">🎵 მუსიკა</button>
+    <input id="musicVol" class="vol-slider" type="range" min="0" max="100" value="35" title="მუსიკის ხმა" oninput="setMusicVolume(this.value)" />
+    <button id="sfxBtn" class="audio-btn" onclick="toggleSfx()">🔊 ეფექტები</button>
+  </div>
+
+  <!-- ============ 1. მთავარი ეკრანი ============ -->
+  <section id="screen-title" class="screen active">
+    <div class="title-card ornate-card">
+      <div class="title-marika-wrap">
+        <img src="images/themis.png" alt="სამართლის ლედი მარიკა" class="title-hero" />
+        <div class="marika-ribbon">⚖️ სამართლის ლედი მარიკა</div>
+      </div>
+      <div class="eyebrow">თსუ • იურიდიული ფაკულტეტი • საცილო გარიგებები</div>
+      <h1>საცილო გარიგებების სასამართლო</h1>
+      <p class="title-sub">
+        <strong>სამართლის ლედი მარიკა</strong> გიწვევთ საგანგებო პროცესზე!<br />
+        დაამარცხეთ შეცდომის, მოტყუებისა და იძულების 6 მონსტრი შინაარსობრივი კაზუსების ამოხსნით!
+      </p>
+      <div class="title-actions">
+        <button class="btn btn-crimson" onclick="startPrologue()">▶ დაწყება (პროლოგი)</button>
+        <button class="btn btn-cream" onclick="openMap()">🗺️ პირდაპირ რუკაზე</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. კომიქსის პროლოგი ============ -->
+  <section id="screen-comic" class="screen">
+    <div class="comic-box">
+      <div class="comic-header">
+        <span id="comicBadge" class="comic-badge">პანელი 1 / 4</span>
+        <button class="btn btn-cream btn-sm" onclick="openMap()">გამოტოვება →</button>
+      </div>
+      <div class="comic-frame">
+        <img id="comicImg" src="images/comic_1.jpeg" alt="კომიქსის პანელი" />
+      </div>
+      <div id="comicCaption" class="comic-caption"></div>
+      <div class="comic-controls">
+        <button id="comicPrev" class="btn btn-cream btn-sm" onclick="changeComic(-1)">← წინა</button>
+        <div id="comicDots" class="dots"></div>
+        <button id="comicNext" class="btn btn-crimson btn-sm" onclick="changeComic(1)">შემდეგი →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. რუკა და გოგოების არჩევა ============ -->
+  <section id="screen-map" class="screen">
+    <div class="map-wrap">
+      <div class="map-topbar">
+        <div class="map-topbar-left">
+          <img src="images/themis.png" alt="სამართლის ლედი მარიკა" class="map-topbar-marika" />
+          <div>
+            <h2>⚖️ აირჩიე სასამართლო დარბაზი</h2>
+            <div class="map-sub">მოსამართლე: სამართლის ლედი მარიკა</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <span id="progressPill" class="progress-pill">მოგებული: 0 / 6</span>
+          <button class="btn btn-cream btn-sm" onclick="startPrologue()">📖 პროლოგი</button>
+          <button class="btn btn-cream btn-sm" onclick="resetAll()">🔄 თავიდან</button>
+        </div>
+      </div>
+
+      <div class="girl-strip">
+        <span class="girl-strip-label">ვინ გამოდის დაცვის მხარეს:</span>
+        <div id="girlList" style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;"></div>
+      </div>
+
+      <div id="stageGrid" class="stage-grid"></div>
+    </div>
+  </section>
+
+  <!-- ============ 4. ბრძოლის არენა ============ -->
+  <section id="screen-battle" class="screen">
+    <div id="ambientLayer" class="ambient-layer"></div>
+
+    <div class="hud">
+      <button class="btn btn-cream btn-sm" onclick="openMap()">← რუკა</button>
+      <div class="hp-box">
+        <div class="hp-label">
+          <span id="playerNameHud">ანანო</span>
+          <span id="playerHpText">3 / 3</span>
+        </div>
+        <div class="hp-track"><div id="playerHpBar" class="hp-fill hp-player"></div></div>
+      </div>
+      <div class="topic-hud-wrap">
+        <div id="topicHud" class="topic-chip-hud">არსებითი შეცდომა</div>
+        <div id="streakPill" class="streak-pill">🔥 სერია x2</div>
+      </div>
+      <div class="hp-box">
+        <div class="hp-label">
+          <span id="bossNameHud">ბიუროკრატი დრაკონი</span>
+          <span id="bossHpText">3 / 3</span>
+        </div>
+        <div class="hp-track"><div id="bossHpBar" class="hp-fill hp-boss"></div></div>
+      </div>
+    </div>
+
+    <div class="arena-stage">
+      <!-- დაცვის მხარე -->
+      <div id="girlWrap" class="fighter-wrap">
+        <img id="battleGirlImg" src="images/girl_1.png" alt="ადვოკატი" class="fighter-img anim-girl-idle" />
+        <div class="ground-shadow"></div>
+        <span id="girlNameplate" class="nameplate nameplate-girl">ანანო</span>
+      </div>
+
+      <!-- გადიდებული სამართლის ლედი მარიკა -->
+      <div class="judge-wrap">
+        <div id="marikaBubble" class="marika-bubble">⚖️ ვუსმენ არგუმენტებს!</div>
+        <div class="marika-aura"></div>
+        <div id="marikaRing" class="marika-ring"></div>
+        <img id="battleJudgeImg" src="images/themis.png" alt="სამართლის ლედი მარიკა" class="judge-img anim-marika-idle" />
+        <div class="ground-shadow ground-shadow-marika"></div>
+        <span class="nameplate nameplate-marika">სამართლის ლედი მარიკა</span>
+      </div>
+
+      <!-- ბოსი -->
+      <div id="bossWrap" class="fighter-wrap">
+        <img id="battleBossImg" src="images/boss_1_idle.png" alt="ბოსი" class="fighter-img anim-boss-idle" />
+        <div class="ground-shadow"></div>
+        <span id="bossNameplate" class="nameplate nameplate-boss">ბიუროკრატი დრაკონი</span>
+      </div>
+    </div>
+
+    <div id="calloutStamp" class="callout-stamp">ბათილია!</div>
+
+    <div id="quizPanel" class="quiz-panel">
+      <div class="case-meta">
+        <span id="caseTag" class="case-tag">კაზუსი 1 / 3</span>
+        <span class="case-hint-key">კლავიატურა: 1–4 არჩევა • Enter შემდეგი</span>
+      </div>
+      <div id="caseText" class="case-text"></div>
+      <div id="optionsGrid" class="options-grid"></div>
+      <div id="explainBar" class="explain-bar">
+        <span id="explainText"></span>
+        <button id="nextBtn" class="btn btn-green btn-sm" onclick="nextStep()">შემდეგი →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5. დიდი ფინალი ============ -->
+  <section id="screen-finale" class="screen">
+    <div class="finale-card ornate-card">
+      <div class="title-marika-wrap">
+        <img src="images/themis_gavel.png" alt="სამართლის ლედი მარიკა" class="title-hero" style="width:190px; height:190px;" />
+        <div class="marika-ribbon">⚖️ სამართლის ლედი მარიკა</div>
+      </div>
+      <h1>🎉 განაჩენი გამოტანილია!</h1>
+      <p style="font-size:1.12rem; font-weight:700; max-width:700px; line-height:1.58;">
+        გილოცავთ! <strong>სამართლის ლედი მარიკას</strong> თავმჯდომარეობით ექვსივე საცილო გარიგების ბოსი დამარცხდა და თსუ-ში ნების გამოვლენის თავისუფლება აღდგა!
+      </p>
+      <div id="finaleHeroes" class="finale-heroes"></div>
+      <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-top:6px;">
+        <button class="btn btn-crimson" onclick="resetAll()">🔄 თავიდან თამაში</button>
+        <button class="btn btn-cream" onclick="openMap()">🗺️ რუკაზე დაბრუნება</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- მოგების / წაგების მოდალი -->
+  <div id="resultModal" class="modal-backdrop">
+    <div class="modal-card ornate-card">
+      <img id="modalImg" src="images/themis_gavel.png" alt="სამართლის ლედი მარიკა" />
+      <span class="marika-ribbon" style="margin-top:-18px; font-size:0.86rem;">სამართლის ლედი მარიკა</span>
+      <h2 id="modalTitle">ბოსი დამარცხებულია!</h2>
+      <p id="modalBody"></p>
+      <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+        <button id="modalPrimary" class="btn btn-crimson" onclick="closeModalToMap()">🗺️ რუკაზე</button>
+        <button id="modalRetry" class="btn btn-cream" onclick="retryBoss()">↻ თავიდან ცდა</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ======== მონაცემები: გუნდი, კომიქსი და 6 შინაარსობრივი ბოსი ========
+    const GIRLS = [
+      { id: 1, name: "ანანო",   img: "images/girl_1.png" },
+      { id: 2, name: "ლიზი",    img: "images/girl_2.png" },
+      { id: 3, name: "ნინო",    img: "images/girl_3.png" },
+      { id: 4, name: "ნათუკა",  img: "images/girl_4.png" },
+      { id: 5, name: "მარი",    img: "images/girl_5.png" },
+      { id: 6, name: "მარიამი", img: "images/girl_6.png" }
+    ];
+
+    const COMIC_PANELS = [
+      {
+        img: "images/comic_1.jpeg",
+        text: "თბილისის სახელმწიფო უნივერსიტეტის ბიბლიოთეკაში უჩვეულო ღამე დადგა — სამოქალაქო კოდექსის გვერდებიდან საცილო გარიგებების ჩრდილები გათავისუფლდნენ!"
+      },
+      {
+        img: "images/comic_2.jpeg",
+        text: "შეცდომის, მოტყუებისა და იძულების 6 მონსტრი თსუ-ს კორპუსებში გამაგრდა და სტუდენტებს ყალბ კონტრაქტებს აფორმებინებს!"
+      },
+      {
+        img: "images/comic_3.jpeg",
+        text: "ნების გამოვლენა თავისუფალი უნდა იყოს! გამოჩნდა სამართლის ლედი მარიკა და საგანგებო სასამართლო პროცესი გამოაცხადა!"
+      },
+      {
+        img: "images/comic_4.jpeg",
+        text: "სამართლის ლედი მარიკა დარბაზში უხმობს ანანოს, ლიზის, ნინოს, ნათუკას, მარის და მარიამს: ბოსებს მხოლოდ სამართლიანი ლოგიკა და შინაარსის ცოდნა დაამარცხებს!"
+      }
+    ];
+
+    // 18 სრულად შინაარსობრივი კაზუსი და პრინციპული კითხვა (მუხლების ნომრების გარეშე!)
+    const BOSSES = [
+      {
+        id: 1,
+        name: "ბიუროკრატი დრაკონი",
+        location: "თსუ-ს I კორპუსის მოედანი",
+        topic: "არსებითი შეცდომა",
+        bg: "images/bg_tsu_1.jpeg",
+        idle: "images/boss_1_idle.png",
+        hit: "images/boss_1_hit.png",
+        cases: [
+          {
+            q: "ნინოს ეგონა, რომ ბინის იჯარის ხელშეკრულებას აწერდა ხელს, თუმცა სინამდვილეში ნასყიდობის ხელშეკრულება დაუდვია. როგორ ფასდება ეს ვითარება სამოქალაქო სამართალში?",
+            opts: [
+              "არსებითი შეცდომაა, რადგან პირს სურდა სხვა გარიგების დადება",
+              "უმნიშვნელო ტექნიკური უზუსტობაა და შეცილებას არ ექვემდებარება",
+              "იძულებაა, რადგან ხელშეკრულება ბევრი გვერდისგან შედგება",
+              "მოტყუებაა მესამე პირის მხრიდან, თუნდაც არავის მოეტყუებინა"
+            ],
+            correct: 0,
+            exp: "როცა პირს სურდა დაედო სხვა გარიგება და არა ის, რომელზედაც ნება გამოავლინა, ეს არსებითი შეცდომაა."
+          },
+          {
+            q: "რა შემთხვევაში მიიჩნევა უფლებაში დაშვებული შეცდომა არსებითად და გარიგების შეცილების საფუძვლად?",
+            opts: [
+              "ყოველთვის, როცა მხარემ კანონის ნებისმიერი წვრილმანი არ იცოდა",
+              "არასდროს — უფლებაში შეცდომა გარიგებაზე გავლენას არ ახდენს",
+              "მხოლოდ მაშინ, როცა იგი გარიგების დადების ერთადერთი და მთავარი საფუძველი იყო",
+              "მხოლოდ იმ შემთხვევაში, თუ გარიგება საჩუქარს ეხება"
+            ],
+            correct: 2,
+            exp: "უფლებაში დაშვებული შეცდომა არსებითია მხოლოდ მაშინ, როდესაც იგი გარიგების დადების ერთადერთი და მთავარი საფუძველია."
+          },
+          {
+            q: "შემკვეთმა ძვირადღირებული ნახატის რესტავრაცია დაავალა პირს, რომელიც ცნობილი ოსტატი ეგონა, სინამდვილეში კი მისი მოგვარე აღმოჩნდა. როდის ხდება ასეთი შეცდომა გარიგების შეცილების საფუძველი?",
+            opts: [
+              "მხოლოდ მაშინ, თუ მოგვარესაც იგივე ასაკი აქვს",
+              "მაშინ, როცა კონტრაჰენტის პიროვნებასა და მის პირად თვისებებს გარიგებისთვის მთავარი მნიშვნელობა ჰქონდა",
+              "არასდროს — სახელისა და გვარის დამთხვევა მხოლოდ შემკვეთის პრობლემაა",
+              "ყოველთვის, მაშინაც კი, როცა მაღაზიაში ჩვეულებრივ პროდუქტს ვყიდულობთ"
+            ],
+            correct: 1,
+            exp: "კონტრაჰენტის პიროვნებაში შეცდომა არსებითია, თუ სწორედ ამ პიროვნების გათვალისწინება იყო გარიგების დადების მთავარი საფუძველი."
+          }
+        ]
+      },
+      {
+        id: 2,
+        name: "ქრონო-შუამავალი",
+        location: "თსუ-ს ბიბლიოთეკის დარბაზი",
+        topic: "შეცილების ვადა და შუამავალი",
+        bg: "images/bg_tsu_2.jpeg",
+        idle: "images/boss_2_idle.png",
+        hit: "images/boss_2_hit.png",
+        cases: [
+          {
+            q: "შეცდომით დადებული გარიგების შემთხვევაში, რა ვადაში უნდა განახორციელოს შეცილება უფლებამოსილმა პირმა მას შემდეგ, რაც შეცილების საფუძველი შეიტყო?",
+            opts: [
+              "1 კვირის განმავლობაში",
+              "1 თვის განმავლობაში",
+              "5 წლის განმავლობაში",
+              "შეცილების ვადა საერთოდ არ არსებობს"
+            ],
+            correct: 1,
+            exp: "შეცდომით დადებული გარიგება უნდა შეცილდეს 1 თვეში იმ მომენტიდან, როცა პირმა შეცილების საფუძველი შეიტყო."
+          },
+          {
+            q: "დამკვეთმა შუამავალს სთხოვა შეთავაზების გადაცემა «500 ლარად», თუმცა შუამავალმა არასწორად გადასცა «5 000 ლარად». როგორ განიხილება ასეთი ნების გამოვლენა?",
+            opts: [
+              "გარიგება უპირობოდ უცვლელად ძალაშია 5 000 ლარზე",
+              "შუამავლის შეცდომა მხოლოდ სისხლის სამართლის საკითხია",
+              "იგი ისევე შეიძლება გახდეს საცილო, როგორც უშუალოდ პირის მიერ შეცდომით გამოვლენილი ნება",
+              "ორივე მხარე ავტომატურად იხდის ჯარიმას სასამართლოში"
+            ],
+            correct: 2,
+            exp: "შუამავლის მიზეზით არასწორად გადაცემული ნების გამოვლენა იმავე პრინციპით შეიძლება გახდეს საცილო, როგორც შეცდომით გამოვლენილი ნება."
+          },
+          {
+            q: "ერთმა მხარემ ხელშეკრულებაში შეცდომით განსხვავებული პირობა ჩაწერა, მაგრამ მეორე მხარე დაუყოვნებლივ დათანხმდა შეასრულოს გარიგება ზუსტად იმ პირობით, რაც შეცდომით მოქმედს სურდა. რა ბედი ეწევა გარიგებას?",
+            opts: [
+              "გარიგება ავტომატურად უქმდება",
+              "გარიგება სასამართლომ მაინც უნდა გააბათილოს",
+              "მეორე მხარის თანხმობა იურიდიულ ძალას მოკლებულია",
+              "გარიგება ძალაში რჩება და საცილო არ ხდება, რადგან მხარის ნამდვილი ნება მიიღეს"
+            ],
+            correct: 3,
+            exp: "როცა კონტრაჰენტი თანხმდება შეასრულოს გარიგება შეცდომით მოქმედის ნამდვილი სურვილის შესაბამისად, შეცილების საფუძველი ქრება."
+          }
+        ]
+      },
+      {
+        id: 3,
+        name: "ბანკირი-მელა",
+        location: "თსუ-ს ეზო-პარკი",
+        topic: "მოტყუებით დადებული გარიგება",
+        bg: "images/bg_tsu_3.jpeg",
+        idle: "images/boss_3_idle.png",
+        hit: "images/boss_3_hit.png",
+        cases: [
+          {
+            q: "რით განსხვავდება მოტყუებით დადებული გარიგება ჩვეულებრივი შეცდომით დადებული გარიგებისაგან?",
+            opts: [
+              "არაფრით — ორივე ერთი და იგივე მოვლენაა",
+              "მოტყუებისას მეორე მხარე განზრახ ქმნის მცდარ წარმოდგენას გარიგების დადების მიზნით",
+              "მოტყუება მხოლოდ ზეპირ გარიგებებზე ვრცელდება",
+              "შეცდომა მხოლოდ ბანკებს შორის არსებობს"
+            ],
+            correct: 1,
+            exp: "მოტყუებისას პირი განზრახაა შეყვანილი შეცდომაში, რათა გარიგება დაიდოს; ჩვეულებრივი შეცდომა კი განზრახვის გარეშეც წარმოიშობა."
+          },
+          {
+            q: "ავტომობილის გამყიდველმა განზრახ დამალა მძიმე ავარიული დაზიანება, რომლის ცოდნის შემთხვევაშიც მყიდველი მანქანას არ იყიდდა. რისი მოთხოვნა შეუძლია მყიდველს?",
+            opts: [
+              "მხოლოდ საჯარო ბოდიშის მოხდას",
+              "გამყიდველის მართვის მოწმობის ჩამორთმევას",
+              "გარიგების ბათილად მიჩნევის მოტყუების გამო",
+              "არაფრის — შემოწმება მხოლოდ მყიდველის ვალდებულება იყო"
+            ],
+            correct: 2,
+            exp: "თუ მხარემ განზრახ დამალა გარემოება, რომლის ცოდნაც მეორე მხარეს გარიგების დადებისგან შეიკავებდა, გარიგება შეიძლება ბათილად იქნეს მიჩნეული მოტყუების გამო."
+          },
+          {
+            q: "მოტყუებულმა მხარემ აღმოაჩინა მოტყუება. რა ვადაში შეუძლია მას გარიგების სადავოდ გახდომა?",
+            opts: [
+              "1 წლის განმავლობაში იმ მომენტიდან, როცა შეცილების საფუძველი შეიტყო",
+              "მხოლოდ 3 დღის განმავლობაში",
+              "მხოლოდ 10 წლის გასვლის შემდეგ",
+              "მოტყუებით გარიგების შეცილება საერთოდ არ შეიძლება"
+            ],
+            correct: 0,
+            exp: "მოტყუებით დადებული გარიგება შეიძლება სადავო გახდეს 1 წლის განმავლობაში შეცილების საფუძვლის შეტყობის მომენტიდან."
+          }
+        ]
+      },
+      {
+        id: 4,
+        name: "მარიონეტ-ოსტატი",
+        location: "თსუ-ს II კორპუსის დერეფანი",
+        topic: "მესამე პირის მოტყუება",
+        bg: "images/bg_tsu_4.jpeg",
+        idle: "images/boss_4_idle.png",
+        hit: "images/boss_4_hit.png",
+        cases: [
+          {
+            q: "როდის იქცევა მესამე პირის მხრიდან მოტყუება გარიგების ბათილად ცნობის საფუძვლად?",
+            opts: [
+              "ყოველთვის, თუნდაც კეთილსინდისიერ მხარეს წარმოდგენა არ ჰქონოდა",
+              "მხოლოდ იმ შემთხვევაში, თუ მესამე პირი ნათესავია",
+              "არასდროს — მესამე პირის ქმედება უმნიშვნელოა",
+              "მაშინ, როცა სარგებლის მიმღებმა იცოდა ან უნდა სცოდნოდა მოტყუების შესახებ"
+            ],
+            correct: 3,
+            exp: "მესამე პირის მოტყუება გარიგებას ბათილად აქცევს მაშინ, როცა სარგებლის მიმღებმა იცოდა ან უნდა სცოდნოდა ამ მოტყუების შესახებ."
+          },
+          {
+            q: "მყიდველი გარეშე ნაცნობმა მოატყუა ნივთის საბაზრო ფასთან დაკავშირებით, თუმცა გამყიდველმა ამ მოტყუებაზე არც იცოდა და არც შეიძლებოდა სცოდნოდა. რატომ არ გაუქმდება გარიგება ავტომატურად?",
+            opts: [
+              "კანონი იცავს კეთილსინდისიერ კონტრაჰენტს, რომელიც არც მონაწილეობდა და არც იცოდა მოტყუება",
+              "იმიტომ, რომ საბაზრო ფასი არავის აინტერესებს",
+              "იმიტომ, რომ მოტყუება მხოლოდ წერილობით ხდება",
+              "იმიტომ, რომ ნაცნობის რჩევა კანონით სავალდებულოა"
+            ],
+            correct: 0,
+            exp: "სამართლიანი ბრუნვის დაცვის მიზნით კეთილსინდისიერი მხარე არ უნდა დაზარალდეს სხვისი უცნობი მოტყუების გამო."
+          },
+          {
+            q: "გამყიდველმა მეგობარს წინასწარ სთხოვა, მყიდველისთვის ყალბი ქვა «ანტიკვარად» გაესაღებინა, ხოლო თავად თითქოს გვერდით არაფერს ერეოდა. რა შედეგი დგება?",
+            opts: [
+              "გარიგება სრულად დაცულია, რადგან ტყუილი მეგობარმა თქვა",
+              "გარიგება შეიძლება ბათილად იქნეს ცნობილი მოტყუების გამო, რადგან გამყიდველმა იცოდა მოტყუების შესახებ",
+              "მყიდველს მხოლოდ ქვის გადაღებვა შეუძლია",
+              "ორივე მხარე ვალდებულია ქვა მუზეუმს ჩააბაროს"
+            ],
+            correct: 1,
+            exp: "მესამე პირის გამოყენება მოტყუებისთვის არ ათავისუფლებს სარგებლის მიმღებს, რადგან მან ზუსტად იცოდა მოტყუების შესახებ."
+          }
+        ]
+      },
+      {
+        id: 5,
+        name: "მაფიოზი-ყორანი",
+        location: "თსუ-ს სააქტო დარბაზი",
+        topic: "იძულებით დადებული გარიგება",
+        bg: "images/bg_tsu_5.jpeg",
+        idle: "images/boss_5_idle.png",
+        hit: "images/boss_5_hit.png",
+        cases: [
+          {
+            q: "რა არის იძულების მთავარი ნიშანი, რომელიც გარიგებას საცილოდ აქცევს?",
+            opts: [
+              "ფასის შესახებ ჩვეულებრივი მოლაპარაკება",
+              "უბრალო უყურადღებობა ხელმოწერისას",
+              "მართლსაწინააღმდეგო ზეწოლა ან მუქარა, რომელიც ართმევს პირს თავისუფალი ნების გამოვლენის შესაძლებლობას",
+              "წარუმატებელი რეკლამა სოციალურ ქსელში"
+            ],
+            correct: 2,
+            exp: "იძულებისას ადამიანის ნების გამოვლენა არ არის თავისუფალი, რადგან იგი მართლსაწინააღმდეგო ზეწოლის ან მუქარის ქვეშ მოქმედებს."
+          },
+          {
+            q: "როგორ უნდა შეფასდეს იძულების ხასიათი იმის დასადგენად, მართლაც მოახდინა თუ არა მუქარამ გავლენა პირის ნებაზე?",
+            opts: [
+              "კონკრეტული პირის მდგომარეობის — მისი ასაკის, სქესისა და ცხოვრებისეული გარემოებების — გათვალისწინებით",
+              "მხოლოდ მოწმეთა რაოდენობის დათვლით",
+              "მხოლოდ იმის მიხედვით, რამდენად ხმამაღლა ყვიროდა მეორე მხარე",
+              "აბსოლუტურად ყველასთვის ერთნაირი მექანიკური სქემით, ინდივიდუალურობის გარეშე"
+            ],
+            correct: 0,
+            exp: "იძულების რეალურობა ფასდება იმის მიხედვით, შეეძლო თუ არა მას კონკრეტულ პირზე (მისი ასაკის, სქესისა და გარემოებების გათვალისწინებით) გავლენის მოხდენა."
+          },
+          {
+            q: "კონტრაჰენტი მესაკუთრეს პირადად არ ემუქრება, მაგრამ მის შვილს ან ოჯახის წევრს ემუქრება ზიანით, თუ ქონებას არ გადაუფორმებს. ითვლება თუ არა ეს იძულებად?",
+            opts: [
+              "არა — მუქარა მხოლოდ ხელმომწერის მიმართ უნდა იყოს მიმართული",
+              "მხოლოდ მაშინ, თუ ოჯახის წევრიც იმავე ოთახში იმყოფება",
+              "მხოლოდ ნასყიდობისას, ჩუქებისას კი არა",
+              "დიახ — პირის ახლობელთა წინააღმდეგ მიმართული მუქარაც იძულებად ითვლება და გარიგება საცილოა"
+            ],
+            correct: 3,
+            exp: "იძულებად ითვლება მუქარა არა მხოლოდ უშუალოდ მხარის, არამედ მისი ახლობლებისა და ოჯახის წევრების წინააღმდეგაც."
+          }
+        ]
+      },
+      {
+        id: 6,
+        name: "განაჩენის გოლემი",
+        location: "იმიტირებული სასამართლო დარბაზი",
+        topic: "მართლზომიერი გაფრთხილება და ფინალი",
+        bg: "images/bg_tsu_6.jpeg",
+        idle: "images/boss_6_idle.png",
+        hit: "images/boss_6_hit.png",
+        cases: [
+          {
+            q: "დამსაქმებელმა თანამშრომელს უთხრა, რომ თუ დაზიანებულ ინვენტარს არ აანაზღაურებდა, სასამართლოში იჩივლებდა. ითვლება თუ არა ეს უკანონო იძულებად?",
+            opts: [
+              "დიახ, სასამართლოს ხსენება ყოველთვის აბათილებს გარიგებას",
+              "არა — მართლზომიერი საშუალებების გამოყენების შესახებ გაფრთხილება უკანონო იძულებად არ ითვლება",
+              "დიახ, ნებისმიერი გაფრთხილება უკანონოა",
+              "მხოლოდ ორშაბათ დღეს"
+            ],
+            correct: 1,
+            exp: "კანონიერი უფლების დაცვაზე (მაგალითად, სასამართლოში მიმართვაზე) გაფრთხილება მართლზომიერია და უკანონო იძულებად არ მიიჩნევა."
+          },
+          {
+            q: "იძულებით დადებული გარიგების შემთხვევაში, რა მომენტიდან ითვლება შეცილების ერთწლიანი ვადა?",
+            opts: [
+              "იძულების დამთავრების მომენტიდან",
+              "იმ წუთიდან, როცა მუქარა დაიწყო",
+              "გარიგებიდან 10 წლის გასვლის შემდეგ",
+              "შეცილების ვადა საერთოდ არ არსებობს"
+            ],
+            correct: 0,
+            exp: "იძულებით დადებული გარიგება შეიძლება სადავო გახდეს ერთი წლის განმავლობაში იძულების დამთავრების მომენტიდან."
+          },
+          {
+            q: "რა საერთო პრინციპული ნიშანი აერთიანებს შეცდომით, მოტყუებითა და იძულებით დადებულ გარიგებებს?",
+            opts: [
+              "სამივე ყოველთვის სახელმწიფოს ქონებას ეხება",
+              "სამივე მხოლოდ ზეპირი ფორმით იდება",
+              "სამივე შემთხვევაში ირღვევა ნების თავისუფალი და ნამდვილი გამოვლენა, რის გამოც გარიგება საცილოა",
+              "სამივეს გასაჩივრება აკრძალულია სასამართლოში"
+            ],
+            correct: 2,
+            exp: "ბრავო! სამივე შემთხვევაში პრობლემა ნების გამოვლენის ნამდვილობასა და თავისუფლებაშია, ამიტომ ასეთი გარიგებები საცილოა."
+          }
+        ]
+      }
+    ];
+
+    const MARIKA_QUOTES = {
+      idle: ["⚖️ ვუსმენ არგუმენტებს!", "⚖️ იფიქრეთ შინაარსზე!", "⚖️ სასწორი მზადაა!"],
+      good: ["💥 ბათილია!", "⚖️ სამართალი ზეიმობს!", "✨ ბრწყინვალე არგუმენტი!"],
+      bad:  ["❗ პროტესტი!", "⚖️ გადაამოწმეთ ლოგიკა!", "📜 სასწორი გადაიხარა!"]
+    };
+
+    // ======== თამაშის მდგომარეობა ========
+    const LETTERS = ["ა", "ბ", "გ", "დ"];
+    let selectedGirlIdx = 0;
+    let defeatedBossIds = new Set();
+    let comicIdx = 0;
+    let activeBoss = null;
+    let caseIdx = 0;
+    let playerHp = 3;
+    let bossHp = 3;
+    let streak = 0;
+    let locked = false;
+
+    // ======== მდიდარი აუდიო სისტემა (მუსიკა + ეფექტები, MP3-ის გარეშე!) ========
+    let audioCtx = null;
+    let musicOn = true;
+    let sfxOn = true;
+    let musicVolume = 0.35; // 0..1 slider -> scaled softly
+    let musicTimer = null;
+    let musicStep = 0;
+    let musicGainNode = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return false;
+        audioCtx = new Ctx();
+        musicGainNode = audioCtx.createGain();
+        musicGainNode.gain.value = musicOn ? musicVolume * 0.14 : 0;
+        musicGainNode.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      startMusicLoop();
+      return true;
+    }
+
+    // ძალიან მშვიდი, არაგამღიზიანებელი ვინტაჟური სალონის ჯაზ-ვალსი
+    const CHORDS = [
+      [261.63, 329.63, 392.00, 493.88], // Cmaj7
+      [220.00, 261.63, 329.63, 392.00], // Am7
+      [293.66, 349.23, 440.00, 523.25], // Dm7
+      [196.00, 246.94, 293.66, 349.23]  // G7
+    ];
+    const BASS = [130.81, 110.00, 146.83, 98.00];
+    const MELODY = [523.25, 0, 493.88, 440.00, 0, 392.00, 440.00, 0, 349.23, 0, 392.00, 329.63, 0, 293.66, 349.23, 0];
+
+    function softNote(freq, dur, vol, type = "sine", dest = musicGainNode, delay = 0) {
+      if (!audioCtx || !dest || freq <= 0) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1050, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(vol, now + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(filter);
+      filter.connect(g);
+      g.connect(dest);
+      osc.start(now);
+      osc.stop(now + dur + 0.05);
+    }
+
+    function startMusicLoop() {
+      if (musicTimer) return;
+      musicTimer = setInterval(() => {
+        if (!musicOn || !audioCtx || audioCtx.state !== "running") return;
+        const bar = Math.floor(musicStep / 4) % CHORDS.length;
+        const beat = musicStep % 4;
+
+        // თბილი აკორდი ყოველი ტაქტის დასაწყისში
+        if (beat === 0) {
+          CHORDS[bar].forEach((f, idx) => softNote(f, 2.2, 0.14, "sine", musicGainNode, idx * 0.03));
+          softNote(BASS[bar], 1.1, 0.28, "triangle", musicGainNode);
+        }
+        // მშვიდი ბასის სვლა
+        if (beat === 2) {
+          softNote(BASS[bar] * 1.5, 0.85, 0.18, "triangle", musicGainNode);
+        }
+        // ნაზი კლავიშის მელოდია
+        const m = MELODY[musicStep % MELODY.length];
+        if (m) softNote(m, 0.72, 0.11, "sine", musicGainNode, 0.05);
+
+        musicStep++;
+      }, 640);
+    }
+
+    function toggleMusic() {
+      musicOn = !musicOn;
+      ensureAudio();
+      if (musicGainNode) musicGainNode.gain.setTargetAtTime(musicOn ? musicVolume * 0.14 : 0, audioCtx.currentTime, 0.08);
+      document.getElementById("musicBtn").classList.toggle("off", !musicOn);
+      document.getElementById("musicBtn").textContent = musicOn ? "🎵 მუსიკა" : "🎵 გამორთ.";
+    }
+    function setMusicVolume(v) {
+      musicVolume = Number(v) / 100;
+      if (ensureAudio() && musicOn && musicGainNode) {
+        musicGainNode.gain.setTargetAtTime(musicVolume * 0.14, audioCtx.currentTime, 0.08);
+      }
+    }
+    function toggleSfx() {
+      sfxOn = !sfxOn;
+      document.getElementById("sfxBtn").classList.toggle("off", !sfxOn);
+      document.getElementById("sfxBtn").textContent = sfxOn ? "🔊 ეფექტები" : "🔇 ეფექტები";
+    }
+
+    // ხმოვანი ეფექტები
+    function tone(freq, dur, type = "triangle", vol = 0.16, delay = 0, slideTo = null) {
+      if (!sfxOn) return;
+      if (!ensureAudio()) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    }
+
+    function noiseBurst(dur, filterFreq, vol, delay = 0) {
+      if (!sfxOn || !ensureAudio()) return;
+      const now = audioCtx.currentTime + delay;
+      const bufSize = Math.floor(audioCtx.sampleRate * dur);
+      const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(filterFreq, now);
+      filter.Q.setValueAtTime(1.4, now);
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(filter);
+      filter.connect(g);
+      g.connect(audioCtx.destination);
+      src.start(now);
+    }
+
+    function sfxClick() { tone(620, 0.055, "triangle", 0.09, 0, 480); }
+    function sfxHover() { tone(480, 0.03, "sine", 0.035); }
+    function sfxCardFlip() { noiseBurst(0.11, 1800, 0.06); }
+
+    // ბოსის დაზიანების მძლავრი ეფექტი: ხის ჩაქუჩი + კომიკური ვარდნა + ოქროს ზარი
+    function sfxGavelHit() {
+      noiseBurst(0.09, 650, 0.32, 0);          // ჩაქუჩის ხის დარტყმა
+      tone(190, 0.19, "triangle", 0.34, 0, 52); // ბასის დარტყმა
+      tone(130, 0.15, "square", 0.13, 0.02, 48);
+      // ბოსის დაზიანების "აუჩ/ბოინგ" ეფექტი
+      tone(520, 0.24, "sawtooth", 0.09, 0.1, 180);
+      // სასამართლოს ოქროსფერი ზარის აკორდი
+      tone(784, 0.34, "triangle", 0.14, 0.15);
+      tone(1046, 0.42, "sine", 0.14, 0.23);
+    }
+
+    // მოთამაშის შეცდომა: კლასიკური მულტფილმის „უა-უა“ ტრომბონი + ყრუ დარტყმა
+    function sfxWrong() {
+      noiseBurst(0.08, 320, 0.18, 0);
+      tone(290, 0.22, "sawtooth", 0.11, 0.03, 255);
+      tone(240, 0.22, "sawtooth", 0.12, 0.23, 210);
+      tone(195, 0.42, "sawtooth", 0.13, 0.43, 125);
+    }
+
+    // გამარჯვების ფანფარი
+    function sfxVictory() {
+      noiseBurst(0.09, 700, 0.26, 0);
+      tone(160, 0.18, "triangle", 0.28, 0, 55);
+      const fanfare = [
+        [523.25, 0.14, 0.14],
+        [659.25, 0.14, 0.26],
+        [783.99, 0.16, 0.38],
+        [1046.5, 0.55, 0.52]
+      ];
+      fanfare.forEach(([f, d, t]) => tone(f, d, "triangle", 0.16, t));
+      tone(523.25, 0.6, "sine", 0.1, 0.52);
+      tone(659.25, 0.6, "sine", 0.1, 0.52);
+    }
+
+    // ======== ვიზუალური ეფექტები: მტვერი, ნაპერწკლები, კონფეტი ========
+    function initAmbientMotes() {
+      const layer = document.getElementById("ambientLayer");
+      layer.innerHTML = "";
+      for (let i = 0; i < 20; i++) {
+        const m = document.createElement("div");
+        m.className = "mote";
+        m.style.left = Math.random() * 100 + "%";
+        m.style.animationDuration = (7 + Math.random() * 8) + "s";
+        m.style.animationDelay = (-Math.random() * 12) + "s";
+        m.style.setProperty("--mx", (Math.random() * 90 - 45) + "px");
+        const sz = 4 + Math.random() * 7;
+        m.style.width = sz + "px";
+        m.style.height = sz + "px";
+        layer.appendChild(m);
+      }
+    }
+
+    function spawnSparks(targetEl, colors = ["#f8cf68", "#fff3c4", "#e04d3a", "#ffae36"], count = 18) {
+      const r = targetEl.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height * 0.42;
+      for (let i = 0; i < count; i++) {
+        const s = document.createElement("div");
+        s.className = "spark-fx";
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const dist = 65 + Math.random() * 125;
+        s.style.left = cx + "px";
+        s.style.top = cy + "px";
+        s.style.background = colors[i % colors.length];
+        s.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+        s.style.setProperty("--dy", Math.sin(angle) * dist - 20 + "px");
+        s.style.setProperty("--rot", (Math.random() * 540 - 270) + "deg");
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 820);
+      }
+    }
+
+    function spawnDmgText(wrapEl, text, isBad = false) {
+      const d = document.createElement("div");
+      d.className = "dmg-float" + (isBad ? " bad" : "");
+      d.textContent = text;
+      wrapEl.appendChild(d);
+      setTimeout(() => d.remove(), 1100);
+    }
+
+    function launchConfetti(count = 65) {
+      const cols = ["#f8cf68", "#b82c2c", "#2b8a5b", "#fff3c4", "#3d6b99", "#e08e36"];
+      for (let i = 0; i < count; i++) {
+        const c = document.createElement("div");
+        c.className = "confetti";
+        c.style.left = Math.random() * 100 + "vw";
+        c.style.background = cols[i % cols.length];
+        c.style.animationDuration = (2.1 + Math.random() * 2.2) + "s";
+        c.style.animationDelay = (Math.random() * 0.6) + "s";
+        c.style.setProperty("--cx", (Math.random() * 180 - 90) + "px");
+        c.style.setProperty("--cr", (Math.random() * 900 - 450) + "deg");
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 5000);
+      }
+    }
+
+    // ======== ეკრანების გადართვა ========
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    // ======== კომიქსი ========
+    function startPrologue() {
+      ensureAudio();
+      sfxClick();
+      comicIdx = 0;
+      renderComic();
+      showScreen("screen-comic");
+    }
+    function renderComic() {
+      const p = COMIC_PANELS[comicIdx];
+      document.getElementById("comicImg").src = p.img;
+      document.getElementById("comicCaption").textContent = p.text;
+      document.getElementById("comicBadge").textContent = `პანელი ${comicIdx + 1} / ${COMIC_PANELS.length}`;
+      document.getElementById("comicPrev").disabled = comicIdx === 0;
+      document.getElementById("comicNext").textContent =
+        comicIdx === COMIC_PANELS.length - 1 ? "რუკაზე გადასვლა →" : "შემდეგი →";
+      const dots = document.getElementById("comicDots");
+      dots.innerHTML = "";
+      COMIC_PANELS.forEach((_, idx) => {
+        const d = document.createElement("button");
+        d.className = "dot" + (idx === comicIdx ? " active" : "");
+        d.onclick = () => { sfxClick(); comicIdx = idx; renderComic(); };
+        dots.appendChild(d);
+      });
+    }
+    function changeComic(step) {
+      sfxClick();
+      if (comicIdx + step < 0) return;
+      if (comicIdx + step >= COMIC_PANELS.length) { openMap(); return; }
+      comicIdx += step;
+      renderComic();
+    }
+
+    // ======== რუკა ========
+    function openMap() {
+      ensureAudio();
+      sfxClick();
+      renderMap();
+      showScreen("screen-map");
+    }
+    function renderMap() {
+      document.getElementById("progressPill").textContent = `მოგებული: ${defeatedBossIds.size} / ${BOSSES.length}`;
+      const girlList = document.getElementById("girlList");
+      girlList.innerHTML = "";
+      GIRLS.forEach((g, idx) => {
+        const chip = document.createElement("button");
+        chip.className = "girl-chip" + (idx === selectedGirlIdx ? " selected" : "");
+        chip.innerHTML = `<img src="${g.img}" alt="${g.name}" /><span>${g.name}</span>`;
+        chip.onclick = () => { sfxClick(); selectedGirlIdx = idx; renderMap(); };
+        girlList.appendChild(chip);
+      });
+
+      const grid = document.getElementById("stageGrid");
+      grid.innerHTML = "";
+      BOSSES.forEach((b, idx) => {
+        const card = document.createElement("div");
+        card.className = "stage-card";
+        const isDone = defeatedBossIds.has(b.id);
+        card.innerHTML = `
+          ${isDone ? '<div class="stamp-defeated">ბათილია!</div>' : ""}
+          <div class="stage-banner" style="background-image:url('${b.bg}')">
+            <span class="stage-num">დარბაზი ${idx + 1}</span>
+            <img src="${b.idle}" alt="${b.name}" class="stage-boss-thumb" />
+          </div>
+          <div class="stage-body">
+            <h3>${b.name}</h3>
+            <span class="stage-topic">${b.topic}</span>
+            <span class="stage-loc">📍 ${b.location}</span>
+          </div>
+        `;
+        card.onclick = () => startBoss(b);
+        grid.appendChild(card);
+      });
+    }
+
+    // ======== ბრძოლა ========
+    function startBoss(boss) {
+      ensureAudio();
+      sfxCardFlip();
+      activeBoss = boss;
+      caseIdx = 0;
+      playerHp = 3;
+      bossHp = 3;
+      streak = 0;
+      locked = false;
+
+      const girl = GIRLS[selectedGirlIdx];
+      document.getElementById("screen-battle").style.backgroundImage = `url('${boss.bg}')`;
+      document.getElementById("battleGirlImg").src = girl.img;
+      document.getElementById("battleBossImg").src = boss.idle;
+      document.getElementById("battleJudgeImg").src = "images/themis.png";
+      document.getElementById("playerNameHud").textContent = girl.name;
+      document.getElementById("girlNameplate").textContent = girl.name;
+      document.getElementById("bossNameHud").textContent = boss.name;
+      document.getElementById("bossNameplate").textContent = boss.name;
+      document.getElementById("topicHud").textContent = boss.topic;
+
+      initAmbientMotes();
+      updateBars();
+      renderCase();
+      showScreen("screen-battle");
+    }
+
+    function updateBars() {
+      document.getElementById("playerHpText").textContent = `${playerHp} / 3`;
+      document.getElementById("bossHpText").textContent = `${bossHp} / 3`;
+      document.getElementById("playerHpBar").style.width = `${(playerHp / 3) * 100}%`;
+      document.getElementById("bossHpBar").style.width = `${(bossHp / 3) * 100}%`;
+      const sp = document.getElementById("streakPill");
+      if (streak >= 2) {
+        sp.textContent = `🔥 სერია x${streak}`;
+        sp.classList.add("show");
+      } else {
+        sp.classList.remove("show");
+      }
+    }
+
+    function setMarikaBubble(arr) {
+      document.getElementById("marikaBubble").textContent = arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function restartAnim(el, idleClass, actionClass, dur = 650) {
+      el.classList.remove(idleClass, "anim-girl-attack", "anim-girl-hurt", "anim-marika-slam", "anim-boss-hurt", "anim-boss-taunt");
+      void el.offsetWidth;
+      el.classList.add(actionClass);
+      setTimeout(() => {
+        el.classList.remove(actionClass);
+        el.classList.add(idleClass);
+      }, dur);
+    }
+
+    function renderCase() {
+      locked = false;
+      const c = activeBoss.cases[caseIdx];
+      document.getElementById("battleBossImg").src = activeBoss.idle;
+      document.getElementById("battleJudgeImg").src = "images/themis.png";
+      setMarikaBubble(MARIKA_QUOTES.idle);
+      document.getElementById("caseTag").textContent = `კაზუსი ${caseIdx + 1} / ${activeBoss.cases.length}`;
+      document.getElementById("caseText").textContent = c.q;
+
+      const quizPanel = document.getElementById("quizPanel");
+      quizPanel.classList.remove("card-enter");
+      void quizPanel.offsetWidth;
+      quizPanel.classList.add("card-enter");
+
+      const explainBar = document.getElementById("explainBar");
+      explainBar.className = "explain-bar";
+
+      const grid = document.getElementById("optionsGrid");
+      grid.innerHTML = "";
+      c.opts.forEach((optText, i) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.innerHTML = `<span class="opt-letter">${LETTERS[i]}</span><span>${optText}</span>`;
+        btn.onmouseenter = () => { if (!locked) sfxHover(); };
+        btn.onclick = () => pickAnswer(i);
+        grid.appendChild(btn);
+      });
+    }
+
+    function showStamp(text, isGood) {
+      const st = document.getElementById("calloutStamp");
+      st.textContent = text;
+      st.className = "callout-stamp";
+      void st.offsetWidth;
+      st.classList.add(isGood ? "show-good" : "show-bad");
+    }
+
+    function shakeArena() {
+      const arena = document.getElementById("screen-battle");
+      arena.classList.remove("arena-shake");
+      void arena.offsetWidth;
+      arena.classList.add("arena-shake");
+      setTimeout(() => arena.classList.remove("arena-shake"), 440);
+    }
+
+    function pickAnswer(idx) {
+      if (locked) return;
+      locked = true;
+      const c = activeBoss.cases[caseIdx];
+      document.querySelectorAll(".opt-btn").forEach(b => (b.disabled = true));
+      const buttons = document.querySelectorAll(".opt-btn");
+
+      const bossImg = document.getElementById("battleBossImg");
+      const girlImg = document.getElementById("battleGirlImg");
+      const judgeImg = document.getElementById("battleJudgeImg");
+      const marikaRing = document.getElementById("marikaRing");
+      const explainBar = document.getElementById("explainBar");
+      const explainText = document.getElementById("explainText");
+
+      judgeImg.src = "images/themis_gavel.png";
+      restartAnim(judgeImg, "anim-marika-idle", "anim-marika-slam", 640);
+      marikaRing.classList.remove("boom");
+      void marikaRing.offsetWidth;
+      marikaRing.classList.add("boom");
+
+      if (idx === c.correct) {
+        buttons[idx].classList.add("correct");
+        bossHp = Math.max(0, bossHp - 1);
+        streak++;
+        sfxGavelHit();
+        shakeArena();
+        showStamp("ბათილია! 💥", true);
+        setMarikaBubble(MARIKA_QUOTES.good);
+
+        restartAnim(girlImg, "anim-girl-idle", "anim-girl-attack", 560);
+        bossImg.src = activeBoss.hit;
+        restartAnim(bossImg, "anim-boss-idle", "anim-boss-hurt", 680);
+        spawnSparks(bossImg);
+        spawnDmgText(document.getElementById("bossWrap"), "-1 HP", false);
+
+        explainBar.className = "explain-bar show good";
+        explainText.textContent = "✅ სწორია! " + c.exp;
+      } else {
+        buttons[idx].classList.add("wrong");
+        buttons[c.correct].classList.add("correct");
+        playerHp = Math.max(0, playerHp - 1);
+        streak = 0;
+        sfxWrong();
+        shakeArena();
+        showStamp("პროტესტი!", false);
+        setMarikaBubble(MARIKA_QUOTES.bad);
+
+        restartAnim(bossImg, "anim-boss-idle", "anim-boss-taunt", 560);
+        restartAnim(girlImg, "anim-girl-idle", "anim-girl-hurt", 520);
+        spawnSparks(girlImg, ["#ff6b6b", "#ffb0b0", "#241810"], 12);
+        spawnDmgText(document.getElementById("girlWrap"), "-1 HP", true);
+
+        explainBar.className = "explain-bar show bad";
+        explainText.textContent = "❌ შეცდომაა. " + c.exp;
+      }
+      updateBars();
+
+      const nextBtn = document.getElementById("nextBtn");
+      nextBtn.textContent = (caseIdx >= activeBoss.cases.length - 1 || bossHp === 0 || playerHp === 0)
+        ? "განაჩენის ნახვა →"
+        : "შემდეგი კაზუსი →";
+    }
+
+    function nextStep() {
+      sfxCardFlip();
+      if (caseIdx >= activeBoss.cases.length - 1 || bossHp === 0 || playerHp === 0) {
+        const won = bossHp <= 1 && playerHp > 0;
+        if (won) {
+          defeatedBossIds.add(activeBoss.id);
+          sfxVictory();
+          launchConfetti(60);
+          if (defeatedBossIds.size === BOSSES.length) {
+            openFinale();
+            return;
+          }
+        }
+        openModal(won);
+        return;
+      }
+      caseIdx++;
+      renderCase();
+    }
+
+    function openModal(won) {
+      const m = document.getElementById("resultModal");
+      const score = 3 - bossHp;
+      document.getElementById("modalImg").src = won ? "images/themis_gavel.png" : activeBoss.idle;
+      document.getElementById("modalTitle").textContent = won
+        ? `🎉 ${activeBoss.name} დამარცხდა!`
+        : `⚖️ სცადე თავიდან!`;
+      document.getElementById("modalBody").textContent = won
+        ? `სამართლის ლედი მარიკას განაჩენი: ბრწყინვალე შედეგია (${score}/3)! თემა «${activeBoss.topic}» წარმატებით დახურეთ.`
+        : `სამართლის სასწორი დროებით ბოსის მხარეს გადაიხარა (შედეგი: ${score}/3). კიდევ ერთხელ სცადეთ!`;
+      m.classList.add("open");
+    }
+    function closeModalToMap() {
+      document.getElementById("resultModal").classList.remove("open");
+      if (defeatedBossIds.size === BOSSES.length) openFinale();
+      else openMap();
+    }
+    function retryBoss() {
+      document.getElementById("resultModal").classList.remove("open");
+      startBoss(activeBoss);
+    }
+
+    function openFinale() {
+      sfxVictory();
+      launchConfetti(100);
+      const box = document.getElementById("finaleHeroes");
+      box.innerHTML = "";
+      GIRLS.forEach((g, i) => {
+        const div = document.createElement("div");
+        div.className = "finale-hero-item";
+        div.innerHTML = `<img src="${g.img}" alt="${g.name}" style="animation-delay:${i * 0.14}s" /><span>${g.name}</span>`;
+        box.appendChild(div);
+      });
+      showScreen("screen-finale");
+    }
+
+    function resetAll() {
+      sfxClick();
+      defeatedBossIds.clear();
+      openMap();
+    }
+
+    // ======== კლავიატურით მართვა ========
+    document.addEventListener("keydown", (e) => {
+      if (document.getElementById("screen-comic").classList.contains("active")) {
+        if (e.key === "ArrowRight" || e.key === "Enter") changeComic(1);
+        if (e.key === "ArrowLeft") changeComic(-1);
+        return;
+      }
+      if (document.getElementById("screen-battle").classList.contains("active")) {
+        if (["1", "2", "3", "4"].includes(e.key) && !locked) {
+          pickAnswer(parseInt(e.key, 10) - 1);
+        } else if (e.key === "Enter" && locked && !document.getElementById("resultModal").classList.contains("open")) {
+          nextStep();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
