@@ -1211,10 +1211,20 @@
             <div class="map-sub">მოსამართლე: სამართლის ლედი მარიკა</div>
           </div>
         </div>
-        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
           <span id="progressPill" class="progress-pill">მოგებული: 0 / 6</span>
           <button class="btn btn-cream btn-sm" onclick="startPrologue()">📖 პროლოგი</button>
           <button class="btn btn-cream btn-sm" onclick="resetAll()">🔄 თავიდან</button>
+          <button id="tsu-qr-open" class="btn btn-cream btn-sm" type="button" aria-label="QR კოდის გახსნა">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/>
+              <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M18 18h3v3h-3z"/>
+            </svg>
+            QR კოდი
+          </button>
+          <button id="tsu-camb-open" class="btn btn-crimson btn-sm" type="button" title="თსუ-დან კემბრიჯში!">✈️ კემბრიჯი!</button>
         </div>
       </div>
 
@@ -2429,17 +2439,6 @@
   }
 </style>
 
-<button id="tsu-qr-open" class="tsu-qr-fab" type="button" aria-label="QR კოდის გახსნა">
-  <span class="tsu-qr-fab-icon" aria-hidden="true">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="3" y="3" width="7" height="7" rx="1"/>
-      <rect x="14" y="3" width="7" height="7" rx="1"/>
-      <rect x="3" y="14" width="7" height="7" rx="1"/>
-      <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M18 18h3v3h-3z"/>
-    </svg>
-  </span>
-  <span>QR კოდი</span>
-</button>
 
 <div id="tsu-qr-modal" class="tsu-qr-backdrop" role="dialog" aria-modal="true" aria-labelledby="tsu-qr-heading">
   <div class="tsu-qr-card">
@@ -2524,5 +2523,868 @@
   })();
 </script>
 <!-- === End TSU Vintage QR Code === -->
+ <!-- === TSU → Cambridge Comic Ending Book === -->
+<style>
+  .tsu-camb-dock {
+    position: fixed;
+    bottom: 70px; /* sits neatly above the QR button; change to top: 16px; if preferred */
+    right: 16px;
+    z-index: 9997;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .tsu-camb-dock.is-collapsed .tsu-camb-label { display: none; }
+  .tsu-camb-dock.is-collapsed .tsu-camb-fab { padding: 8px; }
+
+  .tsu-camb-fab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px 8px 9px;
+    background: linear-gradient(180deg, #9a2424 0%, #6b1d1d 100%);
+    color: #fbf1d6;
+    border: 3px solid #26160e;
+    border-radius: 999px;
+    box-shadow: 0 4px 0 #26160e, inset 0 2px 0 rgba(255, 224, 150, 0.35);
+    font-family: Georgia, Sylfaen, "Times New Roman", serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+  }
+  .tsu-camb-fab:hover {
+    transform: translateY(-2px) rotate(-1deg);
+    box-shadow: 0 6px 0 #26160e, 0 0 14px rgba(243, 204, 107, 0.65);
+  }
+  .tsu-camb-fab:active { transform: translateY(2px); box-shadow: 0 2px 0 #26160e; }
+
+  .tsu-camb-fab-badge {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #f3cc6b;
+    color: #26160e;
+    border: 2px solid #26160e;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .tsu-camb-tuck {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fbf1d6;
+    color: #26160e;
+    border: 2px solid #26160e;
+    box-shadow: 0 2px 0 #26160e;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+  }
+  .tsu-camb-tuck:hover { background: #f3cc6b; }
+
+  /* Victory-popup injected button */
+  .tsu-camb-win-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 12px auto 4px;
+    padding: 11px 20px;
+    background: linear-gradient(180deg, #f6d57a 0%, #d89f31 100%);
+    color: #26160e;
+    border: 3px solid #26160e;
+    border-radius: 999px;
+    box-shadow: 0 4px 0 #26160e, inset 0 2px 0 rgba(255, 255, 255, 0.7);
+    font-family: Georgia, Sylfaen, "Times New Roman", serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    animation: tsuCambPulse 2s ease-in-out infinite;
+  }
+  .tsu-camb-win-btn:hover { transform: translateY(-2px) scale(1.03); }
+  @keyframes tsuCambPulse {
+    0%, 100% { box-shadow: 0 4px 0 #26160e, 0 0 0 rgba(243,204,107,0); }
+    50% { box-shadow: 0 4px 0 #26160e, 0 0 18px rgba(243,204,107,0.9); }
+  }
+
+  /* Comic Modal Backdrop */
+  .tsu-camb-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10010;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    background:
+      radial-gradient(circle at 50% 35%, rgba(62, 34, 18, 0.84), rgba(18, 10, 6, 0.94));
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+  }
+  .tsu-camb-backdrop.is-open {
+    display: flex;
+    animation: tsuCambFade 0.22s ease-out;
+  }
+  @keyframes tsuCambFade { from { opacity: 0; } to { opacity: 1; } }
+
+  /* Comic Book Shell */
+  .tsu-camb-book {
+    position: relative;
+    width: min(95vw, 860px);
+    max-height: 94vh;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, #fcf3db 0%, #ecd4a1 100%);
+    color: #26160e;
+    border: 4px solid #26160e;
+    border-radius: 20px;
+    box-shadow:
+      0 12px 0 #26160e,
+      0 26px 60px rgba(0, 0, 0, 0.65),
+      inset 0 0 0 4px #d6a23e,
+      inset 0 0 0 6px #26160e;
+    font-family: Georgia, Sylfaen, "Times New Roman", serif;
+    overflow: hidden;
+    perspective: 1600px;
+  }
+
+  /* Header & Route Track */
+  .tsu-camb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px 8px;
+    background: #26160e;
+    color: #f8e4a8;
+    border-bottom: 3px solid #d6a23e;
+  }
+  .tsu-camb-head-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+  }
+
+  .tsu-camb-route {
+    position: relative;
+    flex: 1;
+    max-width: 300px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    color: #f3cc6b;
+  }
+  .tsu-camb-route::before {
+    content: "";
+    position: absolute;
+    left: 34px;
+    right: 68px;
+    top: 50%;
+    border-top: 2px dashed rgba(243, 204, 107, 0.55);
+  }
+  .tsu-camb-plane {
+    position: absolute;
+    top: 50%;
+    left: 34px;
+    transform: translate(-50%, -52%);
+    font-size: 15px;
+    transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.6));
+  }
+
+  .tsu-camb-head-btns { display: inline-flex; gap: 6px; flex-shrink: 0; }
+  .tsu-camb-icon-btn {
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 2px solid #f3cc6b;
+    background: #3d2417;
+    color: #fbf1d6;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .tsu-camb-icon-btn:hover { background: #6b1d1d; }
+  .tsu-camb-icon-btn.is-active { background: #d6a23e; color: #26160e; }
+  .tsu-camb-close {
+    width: 30px;
+    padding: 0;
+    justify-content: center;
+    background: #6b1d1d;
+    font-size: 18px;
+  }
+
+  /* Page Stage */
+  .tsu-camb-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px 14px 8px;
+    transform-style: preserve-3d;
+  }
+
+  .tsu-camb-page {
+    position: relative;
+    background: #fdf6e3;
+    border: 3.5px solid #26160e;
+    border-radius: 14px;
+    padding: 10px;
+    box-shadow:
+      6px 0 0 -2px #e5d0a1,
+      9px 0 0 -4px #26160e,
+      0 6px 14px rgba(38, 22, 14, 0.25);
+    transform-origin: left center;
+    overflow: hidden;
+  }
+
+  /* Realistic 3D flip sheen */
+  .tsu-camb-page.is-flip-next {
+    animation: tsuCambFlipNext 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .tsu-camb-page.is-flip-prev {
+    transform-origin: right center;
+    animation: tsuCambFlipPrev 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes tsuCambFlipNext {
+    0%   { transform: rotateY(-78deg) scale(0.92); opacity: 0.2; filter: brightness(0.8); }
+    55%  { transform: rotateY(8deg) scale(1.01); opacity: 1; filter: brightness(1.04); }
+    100% { transform: rotateY(0deg) scale(1); opacity: 1; filter: brightness(1); }
+  }
+  @keyframes tsuCambFlipPrev {
+    0%   { transform: rotateY(78deg) scale(0.92); opacity: 0.2; filter: brightness(0.8); }
+    55%  { transform: rotateY(-8deg) scale(1.01); opacity: 1; filter: brightness(1.04); }
+    100% { transform: rotateY(0deg) scale(1); opacity: 1; filter: brightness(1); }
+  }
+
+  .tsu-camb-page-tag {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 4;
+    padding: 3px 10px;
+    background: #26160e;
+    color: #f3cc6b;
+    border: 2px solid #f3cc6b;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+
+  .tsu-camb-art {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 54vh;
+    background: #e9d2a2;
+    border: 3px solid #26160e;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .tsu-camb-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    animation: tsuCambPan 9s ease-in-out infinite alternate;
+  }
+  @keyframes tsuCambPan {
+    from { transform: scale(1) translate(0, 0); }
+    to   { transform: scale(1.055) translate(-1%, -0.6%); }
+  }
+
+  /* Speech Bubble + SFX Sticker */
+  .tsu-camb-bubble {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 4;
+    max-width: 52%;
+    padding: 7px 12px;
+    background: #fffdf5;
+    color: #26160e;
+    border: 2.5px solid #26160e;
+    border-radius: 16px;
+    box-shadow: 0 3px 0 #26160e;
+    font-size: clamp(11px, 1.55vw, 14px);
+    font-weight: 700;
+    line-height: 1.3;
+    animation: tsuCambPop 0.4s 0.25s cubic-bezier(0.22, 1.5, 0.36, 1) both;
+  }
+  .tsu-camb-sfx {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    z-index: 4;
+    padding: 5px 12px;
+    background: #f3cc6b;
+    color: #6b1d1d;
+    border: 3px solid #26160e;
+    border-radius: 10px;
+    box-shadow: 3px 3px 0 #26160e;
+    font-size: clamp(12px, 1.9vw, 17px);
+    font-weight: 900;
+    transform: rotate(-6deg);
+    animation: tsuCambPop 0.38s 0.42s cubic-bezier(0.22, 1.6, 0.36, 1) both;
+  }
+  @keyframes tsuCambPop {
+    from { opacity: 0; transform: scale(0.55) rotate(-12deg); }
+    to   { opacity: 1; transform: scale(1) rotate(-3deg); }
+  }
+
+  /* Fallback illustrated postcard for Panel 3 until cambridge_3.jpeg is added */
+  .tsu-camb-postcard {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 18px;
+    background:
+      radial-gradient(circle at 50% 28%, #fff6d9 0%, #efd69b 58%, #d7b269 100%);
+    color: #26160e;
+  }
+  .tsu-camb-postcard h3 {
+    margin: 6px 0 4px;
+    font-size: clamp(20px, 3.6vw, 34px);
+    text-shadow: 0 2px 0 rgba(255,255,255,0.8);
+  }
+  .tsu-camb-postcard p {
+    margin: 4px 0 0;
+    font-size: clamp(12px, 1.8vw, 16px);
+    max-width: 520px;
+    color: #4f2c17;
+    font-weight: 700;
+  }
+
+  /* Finale card (Page 4) */
+  .tsu-camb-finale {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    background:
+      repeating-radial-gradient(circle at 50% 50%, rgba(214,162,62,0.16) 0 18px, transparent 18px 36px),
+      radial-gradient(circle at 50% 35%, #fff7e1 0%, #edd190 70%, #d3a64d 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .tsu-camb-stamp {
+    display: inline-block;
+    padding: 4px 14px;
+    margin-bottom: 10px;
+    border: 3px dashed #6b1d1d;
+    border-radius: 10px;
+    color: #6b1d1d;
+    font-size: clamp(11px, 1.4vw, 13px);
+    font-weight: 900;
+    letter-spacing: 1px;
+    transform: rotate(-3deg);
+    background: rgba(255,250,235,0.7);
+  }
+  .tsu-camb-finale h3 {
+    margin: 2px 0 8px;
+    font-size: clamp(22px, 4vw, 40px);
+    color: #26160e;
+    text-shadow: 0 2px 0 rgba(255,255,255,0.85), 2px 3px 0 rgba(214,162,62,0.65);
+  }
+  .tsu-camb-finale p {
+    margin: 0;
+    max-width: 560px;
+    font-size: clamp(12.5px, 1.85vw, 17px);
+    line-height: 1.5;
+    color: #3d2211;
+    font-weight: 700;
+  }
+
+  /* Caption strip under comic image */
+  .tsu-camb-caption {
+    margin-top: 9px;
+    padding: 10px 14px;
+    background: #fff8e4;
+    border: 2.5px solid #26160e;
+    border-radius: 10px;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.9);
+    font-size: clamp(13px, 1.9vw, 16px);
+    line-height: 1.48;
+    font-weight: 700;
+    text-align: center;
+    color: #26160e;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Bottom Navigation */
+  .tsu-camb-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px 12px;
+  }
+  .tsu-camb-nav-btn {
+    padding: 8px 16px;
+    border: 3px solid #26160e;
+    border-radius: 999px;
+    background: #6b1d1d;
+    color: #fbf1d6;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #26160e;
+    transition: transform 0.12s ease;
+  }
+  .tsu-camb-nav-btn:hover:not(:disabled) { transform: translateY(-2px); background: #852525; }
+  .tsu-camb-nav-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #26160e; }
+  .tsu-camb-nav-btn:disabled { opacity: 0.42; cursor: default; }
+  .tsu-camb-nav-btn.is-gold { background: linear-gradient(180deg, #f6d57a, #d89f31); color: #26160e; }
+
+  .tsu-camb-dots { display: flex; gap: 8px; align-items: center; }
+  .tsu-camb-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 2px solid #26160e;
+    background: #e5cca0;
+    cursor: pointer;
+    padding: 0;
+  }
+  .tsu-camb-dot.is-current { background: #6b1d1d; transform: scale(1.25); }
+
+  /* Confetti pieces */
+  .tsu-camb-confetti {
+    position: absolute;
+    top: -12px;
+    width: 9px;
+    height: 14px;
+    border: 1.5px solid #26160e;
+    border-radius: 2px;
+    pointer-events: none;
+    animation: tsuCambDrop linear forwards;
+  }
+  @keyframes tsuCambDrop {
+    to { transform: translateY(440px) rotate(540deg); opacity: 0.1; }
+  }
+
+  @media (max-width: 600px) {
+    .tsu-camb-route { display: none; }
+    .tsu-camb-bubble { max-width: 62%; font-size: 11px; }
+    .tsu-camb-foot { padding: 6px 10px 10px; }
+    .tsu-camb-nav-btn { padding: 7px 12px; font-size: 12.5px; }
+  }
+</style>
+
+
+
+<!-- Comic Ending Modal -->
+<div id="tsu-camb-modal" class="tsu-camb-backdrop" role="dialog" aria-modal="true" aria-label="კომიქსი: თსუ-დან კემბრიჯში">
+  <div class="tsu-camb-book">
+    <div class="tsu-camb-head">
+      <div class="tsu-camb-head-title">📖 ფინალური კომიქსი</div>
+      <div class="tsu-camb-route" aria-hidden="true">
+        <span>თსუ</span>
+        <span>კემბრიჯი</span>
+        <span id="tsu-camb-plane" class="tsu-camb-plane">✈</span>
+      </div>
+      <div class="tsu-camb-head-btns">
+        <button id="tsu-camb-auto" class="tsu-camb-icon-btn" type="button">▶ ავტო</button>
+        <button id="tsu-camb-sound" class="tsu-camb-icon-btn is-active" type="button" title="ხმა">🔊</button>
+        <button id="tsu-camb-close" class="tsu-camb-icon-btn tsu-camb-close" type="button" aria-label="დახურვა">×</button>
+      </div>
+    </div>
+
+    <div class="tsu-camb-stage" id="tsu-camb-stage">
+      <div id="tsu-camb-page" class="tsu-camb-page">
+        <div id="tsu-camb-tag" class="tsu-camb-page-tag"></div>
+        <div id="tsu-camb-art" class="tsu-camb-art"></div>
+        <div id="tsu-camb-caption" class="tsu-camb-caption"></div>
+      </div>
+    </div>
+
+    <div class="tsu-camb-foot">
+      <button id="tsu-camb-prev" class="tsu-camb-nav-btn" type="button">← წინა</button>
+      <div id="tsu-camb-dots" class="tsu-camb-dots"></div>
+      <button id="tsu-camb-next" class="tsu-camb-nav-btn is-gold" type="button">შემდეგი →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const PAGES = [
+      {
+        tag: "გვერდი 1 · თსუ-ს ეზო",
+        img: "images/cambridge_1.jpeg",
+        bubble: "„ჩაქუჩი და ქეისები არ დამრჩეს!“",
+        sfx: "ტუფ-ტუფ! ★",
+        caption: "ყველა კაზუსი გარჩეულია, 6-ვე სტუდენტმა გაიმარჯვა! ლედი სამართალმა ჩაალაგა ჩემოდნები, დავიწყეთ გზა… და თან გავყევით!",
+        routePct: "16%",
+        sound: "walk"
+      },
+      {
+        tag: "გვერდი 2 · ცაში კემბრიჯისკენ",
+        img: "images/cambridge_2.jpeg",
+        bubble: "„მთავარია ჩემოდნები არ გადმოცვივდეს!“",
+        sfx: "ვჟჟჟუუუ! ✈",
+        caption: "აბა ფეხით ხომ არ წავიდოდით? მთელი სემინარის ჯგუფი ერთ თვითმფრინავში ჩავეტიეთ — მივფრინავთ კემბრიჯში!",
+        routePct: "50%",
+        sound: "plane"
+      },
+      {
+        tag: "გვერდი 3 · კემბრიჯი!",
+        img: "images/cambridge_3.jpeg",
+        bubble: "„მარტო ხომ არ გაგიშვებდით!“",
+        sfx: "ტა-დაა! 🎓",
+        caption: "აი ისიც — კემბრიჯი! თსუ-დან პირდაპირ ინგლისამდე ჩამოგყევით. აბა, წავედით კემბრიჯში!",
+        routePct: "78%",
+        sound: "arrive",
+        fallbackHtml: `
+          <div class="tsu-camb-postcard">
+            <svg width="160" height="72" viewBox="0 0 180 80" aria-hidden="true">
+              <path d="M12 72V42l8-18 8 18v30M38 72V34l10-22 10 22v38M68 72V28l22-18 22 18v44M122 72V34l10-22 10 22v38M152 72V42l8-18 8 18v30" fill="#d8b674" stroke="#26160e" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M5 72h170" stroke="#26160e" stroke-width="4" stroke-linecap="round"/>
+              <path d="M90 10V2M86 5h8" stroke="#6b1d1d" stroke-width="2.5"/>
+            </svg>
+            <h3>✦ კემბრიჯი! ✦</h3>
+            <p>ჩამოვფრინდით! ლედი სამართალი მარიკა + 6 სტუდენტი უკვე აქ ვართ — დაამატე <strong>images/cambridge_3.jpeg</strong> და ეს ბარათი მაშინვე სრული კომიქს-ნახატით შეიცვლება!</p>
+          </div>`
+      },
+      {
+        tag: "ფინალი · დასასრული",
+        isFinale: true,
+        caption: "თსუ-ს სემინარი ოფიციალურად კემბრიჯში გადადის! 💛",
+        routePct: "78%",
+        sound: "finale"
+      }
+    ];
+
+    const dock = document.getElementById("tsu-camb-dock");
+    const openBtn = document.getElementById("tsu-camb-open");
+    const tuckBtn = document.getElementById("tsu-camb-tuck");
+    const modal = document.getElementById("tsu-camb-modal");
+    const closeBtn = document.getElementById("tsu-camb-close");
+    const autoBtn = document.getElementById("tsu-camb-auto");
+    const soundBtn = document.getElementById("tsu-camb-sound");
+    const prevBtn = document.getElementById("tsu-camb-prev");
+    const nextBtn = document.getElementById("tsu-camb-next");
+    const dotsEl = document.getElementById("tsu-camb-dots");
+    const pageEl = document.getElementById("tsu-camb-page");
+    const tagEl = document.getElementById("tsu-camb-tag");
+    const artEl = document.getElementById("tsu-camb-art");
+    const captionEl = document.getElementById("tsu-camb-caption");
+    const planeEl = document.getElementById("tsu-camb-plane");
+    const stageEl = document.getElementById("tsu-camb-stage");
+
+    let current = 0;
+    let soundOn = true;
+    let autoTimer = null;
+    let audioCtx = null;
+    let noiseBuffer = null;
+    let touchStartX = null;
+
+    // --- Synthesized Comic Sound Effects (Web Audio API, no MP3 needed) ---
+    const getCtx = () => {
+      if (!soundOn) return null;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        if (!noiseBuffer) {
+          noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.45, audioCtx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        }
+        return audioCtx;
+      } catch {
+        return null;
+      }
+    };
+
+    const playPaperFlip = (ctx) => {
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.Q.value = 1.4;
+      const t = ctx.currentTime;
+      filter.frequency.setValueAtTime(900, t);
+      filter.frequency.exponentialRampToValueAtTime(2800, t + 0.12);
+      filter.frequency.exponentialRampToValueAtTime(600, t + 0.24);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.18, t + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+      src.connect(filter).connect(gain).connect(ctx.destination);
+      src.start(t);
+      src.stop(t + 0.27);
+    };
+
+    const playTone = (ctx, freq, startOffset, dur, type = "triangle", vol = 0.09, slideTo = null) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const t = ctx.currentTime + startOffset;
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    };
+
+    const playCue = (kind) => {
+      const ctx = getCtx();
+      if (!ctx) return;
+      playPaperFlip(ctx);
+      if (kind === "walk") {
+        playTone(ctx, 280, 0.12, 0.12, "triangle", 0.09, 410);
+        playTone(ctx, 350, 0.28, 0.12, "triangle", 0.09, 520);
+      } else if (kind === "plane") {
+        playTone(ctx, 130, 0.08, 0.55, "sawtooth", 0.045, 250);
+        playTone(ctx, 523, 0.34, 0.16, "triangle", 0.06, 660);
+      } else if (kind === "arrive") {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(ctx, f, 0.14 + i * 0.09, 0.32, "triangle", 0.08));
+      } else if (kind === "finale") {
+        // Double comic gavel tap + celebratory chord
+        playTone(ctx, 165, 0.10, 0.09, "square", 0.08, 90);
+        playTone(ctx, 165, 0.24, 0.09, "square", 0.08, 90);
+        [392.0, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(ctx, f, 0.36 + i * 0.06, 0.55, "triangle", 0.075));
+      }
+    };
+
+    const spawnConfetti = (container) => {
+      const colors = ["#d6a23e", "#6b1d1d", "#fbf1d6", "#2d5a34", "#f3cc6b"];
+      for (let i = 0; i < 26; i++) {
+        const dot = document.createElement("span");
+        dot.className = "tsu-camb-confetti";
+        dot.style.left = Math.random() * 100 + "%";
+        dot.style.background = colors[i % colors.length];
+        dot.style.animationDuration = (2.2 + Math.random() * 2.2) + "s";
+        dot.style.animationDelay = (Math.random() * 0.9) + "s";
+        container.appendChild(dot);
+      }
+    };
+
+    const stopAuto = () => {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+      }
+      autoBtn.textContent = "▶ ავტო";
+      autoBtn.classList.remove("is-active");
+    };
+
+    const renderDots = () => {
+      dotsEl.innerHTML = "";
+      PAGES.forEach((_, idx) => {
+        const d = document.createElement("button");
+        d.type = "button";
+        d.className = "tsu-camb-dot" + (idx === current ? " is-current" : "");
+        d.setAttribute("aria-label", `გვერდი ${idx + 1}`);
+        d.addEventListener("click", (e) => {
+          e.stopPropagation();
+          goTo(idx, idx >= current ? "next" : "prev");
+        });
+        dotsEl.appendChild(d);
+      });
+    };
+
+    const renderPage = (dir = "next") => {
+      const p = PAGES[current];
+      pageEl.classList.remove("is-flip-next", "is-flip-prev");
+      void pageEl.offsetWidth; // restart flip animation cleanly
+      pageEl.classList.add(dir === "prev" ? "is-flip-prev" : "is-flip-next");
+
+      tagEl.textContent = p.tag;
+      captionEl.textContent = p.caption;
+      planeEl.style.left = p.routePct;
+
+      if (p.isFinale) {
+        artEl.innerHTML = `
+          <div class="tsu-camb-finale">
+            <div class="tsu-camb-stamp">თსუ &nbsp;────✈────&nbsp; კემბრიჯი</div>
+            <h3>აბა, წავედით კემბრიჯში! 🎓</h3>
+          </div>`;
+        spawnConfetti(artEl.querySelector(".tsu-camb-finale"));
+      } else {
+        artEl.innerHTML = "";
+        const img = document.createElement("img");
+        img.src = p.img;
+        img.alt = p.tag;
+        img.onerror = () => {
+          artEl.innerHTML = p.fallbackHtml || `<div class="tsu-camb-postcard"><h3>${p.tag}</h3><p>დაამატე <strong>${p.img}</strong></p></div>`;
+        };
+        artEl.appendChild(img);
+
+        if (p.bubble) {
+          const b = document.createElement("div");
+          b.className = "tsu-camb-bubble";
+          b.textContent = p.bubble;
+          artEl.appendChild(b);
+        }
+        if (p.sfx) {
+          const s = document.createElement("div");
+          s.className = "tsu-camb-sfx";
+          s.textContent = p.sfx;
+          artEl.appendChild(s);
+        }
+      }
+
+      prevBtn.disabled = current === 0;
+      nextBtn.textContent = current === PAGES.length - 1 ? "↻ თავიდან" : "შემდეგი →";
+      renderDots();
+      playCue(p.sound);
+    };
+
+    const goTo = (idx, dir) => {
+      current = (idx + PAGES.length) % PAGES.length;
+      renderPage(dir);
+    };
+
+    const openComic = () => {
+      current = 0;
+      modal.classList.add("is-open");
+      renderPage("next");
+    };
+    window.openCambridgeComic = openComic;
+
+    const closeComic = () => {
+      stopAuto();
+      modal.classList.remove("is-open");
+    };
+
+    // Controls
+    openBtn.addEventListener("click", (e) => { e.stopPropagation(); openComic(); });
+    if (tuckBtn && dock) {
+      tuckBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const collapsed = dock.classList.toggle("is-collapsed");
+        tuckBtn.textContent = collapsed ? "‹" : "›";
+        tuckBtn.title = collapsed ? "გაშლა" : "ჩაკეცვა";
+      });
+    }
+
+    closeBtn.addEventListener("click", (e) => { e.stopPropagation(); closeComic(); });
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeComic(); });
+    modal.querySelector(".tsu-camb-book").addEventListener("click", (e) => e.stopPropagation());
+
+    prevBtn.addEventListener("click", (e) => { e.stopPropagation(); stopAuto(); if (current > 0) goTo(current - 1, "prev"); });
+    nextBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      stopAuto();
+      goTo(current === PAGES.length - 1 ? 0 : current + 1, "next");
+    });
+
+    soundBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? "🔊" : "🔇";
+      soundBtn.classList.toggle("is-active", soundOn);
+    });
+
+    autoBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (autoTimer) {
+        stopAuto();
+      } else {
+        autoBtn.textContent = "⏸ პაუზა";
+        autoBtn.classList.add("is-active");
+        if (current === PAGES.length - 1) goTo(0, "next");
+        autoTimer = setInterval(() => {
+          if (current < PAGES.length - 1) goTo(current + 1, "next");
+          else stopAuto();
+        }, 5200);
+      }
+    });
+
+    // Keyboard support (only while comic is open)
+    document.addEventListener("keydown", (e) => {
+      if (!modal.classList.contains("is-open")) return;
+      if (e.key === "Escape") { e.stopPropagation(); closeComic(); }
+      else if (e.key === "ArrowRight" || e.key === " ") {
+        e.preventDefault(); e.stopPropagation(); stopAuto();
+        if (current < PAGES.length - 1) goTo(current + 1, "next");
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault(); e.stopPropagation(); stopAuto();
+        if (current > 0) goTo(current - 1, "prev");
+      }
+    }, true);
+
+    // Touch swipe for phones
+    stageEl.addEventListener("touchstart", (e) => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
+    stageEl.addEventListener("touchend", (e) => {
+      if (touchStartX === null) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      touchStartX = null;
+      if (Math.abs(dx) < 42) return;
+      stopAuto();
+      if (dx < 0 && current < PAGES.length - 1) goTo(current + 1, "next");
+      else if (dx > 0 && current > 0) goTo(current - 1, "prev");
+    }, { passive: true });
+
+    // Auto-inject bonus button inside the 6/6 victory / congratulations modal
+    const WIN_RE = /(ყველა\s*6|6\s*\/\s*6|6-ივე|6-ვე|სრული გამარჯვება|თამაში დასრულდა|ფინალური გამარჯვება)/i;
+    const scanForVictory = () => {
+      const candidates = document.querySelectorAll("div, section");
+      for (const el of candidates) {
+        if (el.dataset.cambChecked === "1") continue;
+        if (modal.contains(el) || (dock && dock.contains(el)) || el.id === "tsu-qr-modal") continue;
+        const txt = (el.textContent || "").trim();
+        if (!txt || txt.length > 900 || txt.length < 15) continue;
+        if (!WIN_RE.test(txt) && !(/გილოცავ/i.test(txt) && /(6|ყველა|გამარჯვ|დასრულ|ჩააბარ)/i.test(txt))) continue;
+        // Prefer innermost card container that holds a button/heading
+        if (el.querySelector(".tsu-camb-win-btn")) continue;
+        if (el.parentElement && WIN_RE.test(el.parentElement.textContent || "") && el.children.length === 0) continue;
+        const style = getComputedStyle(el);
+        if (style.display === "none" || style.visibility === "hidden" || style.opacity === "0") continue;
+        if (el.querySelector("button") && el.tagName === "DIV" && el.getBoundingClientRect().height > 120 && el.getBoundingClientRect().height < window.innerHeight * 0.96) {
+          // Make sure no deeper child already qualifies better
+          const deeper = Array.from(el.querySelectorAll("div")).some(ch => WIN_RE.test(ch.textContent || "") && ch.querySelector("button"));
+          if (deeper) continue;
+          el.dataset.cambChecked = "1";
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tsu-camb-win-btn";
+          btn.textContent = "✈️ ბონუსი: წავედით კემბრიჯში!";
+          btn.addEventListener("click", (e) => { e.stopPropagation(); openComic(); });
+          el.appendChild(btn);
+        }
+      }
+    };
+
+    const obs = new MutationObserver(() => scanForVictory());
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "hidden"] });
+  })();
+</script>
+<!-- === End TSU → Cambridge Comic Ending Book === -->
 </body>
 </html>
